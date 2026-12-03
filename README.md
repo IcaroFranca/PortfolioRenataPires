@@ -6,13 +6,15 @@ Site de portfólio da Renata Pires, estudante de Arquitetura e Urbanismo e anali
 
 O site tem cara de programa de modelagem, inspirado no SketchUp, com um modo de render inspirado no V-Ray, que são as ferramentas do dia a dia dela.
 
-- **A capa é o programa aberto**: barra de ferramentas, abas de cenas, bandeja à direita e barra de status com a caixa de Medidas.
+- **A capa é a tela de boas-vindas do programa**: o nome dela, a foto como "entidade selecionada" (caixa azul com alças) e uma lista de "arquivos recentes" que levam às seções.
+- **Barra de título com menu** no topo e **barra de status** fixa embaixo, com a caixa de Medidas. As barras de rolagem seguem o mesmo cromo.
+- **O Modelo 3D fica numa janela no meio da página** (depois de Sobre e Atuação), com barra de ferramentas, abas de cenas e bandeja à direita. O 3D só carrega quando o visitante chega perto dele.
 - **Uma sala de estar em 3D**, montada no código com primitivas: sofá, mesa de centro, tapete, pendente, luminária de piso, planta, prateleira, aparador e um quadro com a foto dela, apontado por uma etiqueta com linha de chamada.
 - **Ferramentas**: Selecionar (mostra nome e medidas do objeto), Orbitar, Deslocar, Balde de tinta, Aproximar, Afastar e Zoom extensões. Atalhos: Espaço, O, H, B, Shift+Z e R.
 - **Cenas**: Ambiente, Retrato, Planta e Estar, com a câmera animada entre elas.
 - **Render**: troca o estilo de modelagem (faces claras, arestas pretas, céu e chão) por materiais, sombras e luz quente, com refino progressivo em passes só ao entrar no modo; depois, girar, pintar e mexer nas luzes redesenha direto em resolução cheia. O painel de **Luzes** liga e desliga cada ponto (pendente, luminária de piso, destaque no quadro) e ajusta temperatura de cor (2700–4000 K) e intensidade, como num projeto luminotécnico. Dá para salvar a imagem em PNG.
 - **Habilidades são materiais**: cada software é um acabamento (AutoCAD é latão, SketchUp é linho, Promob é carvalho, V-Ray é mármore, Enscape é vidro canelado). O mesmo material vira tinta no balde para pintar a sala.
-- As seções seguintes são janelas do programa: **Informações da entidade** (sobre), **Componentes** (o que ela faz), **Estrutura** (trajetória em árvore, que abre e fecha), **Materiais** (habilidades) e **Exportar** (contato).
+- As seções são janelas do programa: **Informações da entidade** (sobre), **Componentes** (o que ela faz), **Modelo 3D**, **Estrutura** (trajetória em árvore, que abre e fecha), **Materiais** (habilidades) e **Exportar** (contato).
 - Rolar a página com o mouse sobre o 3D continua rolando a página; o zoom é com Ctrl + rolar ou com pinça no celular.
 
 As cores vêm do currículo dela (marrom, terracota, pêssego e creme).

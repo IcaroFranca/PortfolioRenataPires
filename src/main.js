@@ -141,6 +141,7 @@ async function boot() {
     return;
   }
   const { createScene, kelvinRgb } = await import('./scene.js');
+  status(hint());
   api = createScene(viewport, {
     photo: '/img/renata.jpg',
     onHover(info) {
@@ -183,7 +184,13 @@ async function boot() {
     a.click();
   });
 }
-boot();
+// o 3D só carrega quando o visitante chega perto dele
+const bootIO = new IntersectionObserver(([en]) => {
+  if (!en.isIntersecting) return;
+  bootIO.disconnect();
+  boot();
+}, { rootMargin: '600px 0px' });
+bootIO.observe(viewport);
 
 /* ---- ferramentas */
 function setTool(t) {
