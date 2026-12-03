@@ -1,23 +1,27 @@
 # Portfólio · Renata Pires
 
-Site de portfólio da Renata Pires, estudante de Arquitetura e Urbanismo e analista de projetos em Aparecida de Goiânia. Ela faz projetos 3D no Promob, projeto luminotécnico no AutoCAD e projetos executivos.
+Site de portfólio da Renata Pires, estudante de Arquitetura e Urbanismo e analista de projetos em Aparecida de Goiânia. Ela modela ambientes no SketchUp e no Promob, renderiza no V-Ray e no Enscape e faz luminotécnico e executivo no AutoCAD.
 
 ## A ideia
 
-O site é um ambiente de interiores. A capa é um cômodo no escuro: o cursor (ou o dedo) é um facho de luz, o interruptor acende o ambiente e o dimmer muda a temperatura de cor de 2700 K a 4000 K, como num projeto luminotécnico. A cor escolhida acompanha o site inteiro.
+O site tem cara de programa de modelagem, inspirado no SketchUp, com um modo de render inspirado no V-Ray, que são as ferramentas do dia a dia dela.
 
-- **Sobre** é o memorial.
-- **O que eu faço** mostra as três frentes: 3D, luminotécnico e executivo.
-- **Trajetória** é o cronograma, do mais recente ao mais antigo.
-- **Habilidades** é uma paleta de materiais: cada ferramenta é uma amostra (AutoCAD é latão, SketchUp é linho, Promob é carvalho, V-Ray é mármore, Enscape é vidro canelado) que vira para mostrar o detalhe. As texturas são feitas só com CSS.
-- **Contato** fica num arco, como a moldura da foto.
+- **A capa é o programa aberto**: barra de ferramentas, abas de cenas, bandeja à direita e barra de status com a caixa de Medidas.
+- **Uma sala de estar em 3D**, montada no código com primitivas: sofá, mesa de centro, tapete, pendente, luminária de piso, planta, prateleira, aparador e um quadro com a foto dela, apontado por uma etiqueta com linha de chamada.
+- **Ferramentas**: Selecionar (mostra nome e medidas do objeto), Orbitar, Deslocar, Balde de tinta, Aproximar, Afastar e Zoom extensões. Atalhos: Espaço, O, H, B, Shift+Z e R.
+- **Cenas**: Ambiente, Retrato, Planta e Estar, com a câmera animada entre elas.
+- **Render**: troca o estilo de modelagem (faces claras, arestas pretas, céu e chão) por materiais, sombras e luz quente, com refino progressivo em passes. O painel de **Luzes** liga e desliga cada ponto (pendente, luminária de piso, destaque no quadro) e ajusta temperatura de cor (2700–4000 K) e intensidade, como num projeto luminotécnico. Dá para salvar a imagem em PNG.
+- **Habilidades são materiais**: cada software é um acabamento (AutoCAD é latão, SketchUp é linho, Promob é carvalho, V-Ray é mármore, Enscape é vidro canelado). O mesmo material vira tinta no balde para pintar a sala.
+- As seções seguintes são janelas do programa: **Informações da entidade** (sobre), **Componentes** (o que ela faz), **Estrutura** (trajetória em árvore, que abre e fecha), **Materiais** (habilidades) e **Exportar** (contato).
+- Rolar a página com o mouse sobre o 3D continua rolando a página; o zoom é com Ctrl + rolar ou com pinça no celular.
 
-As cores vêm do próprio currículo dela (marrom, pêssego e creme).
+As cores vêm do currículo dela (marrom, terracota, pêssego e creme).
 
 ## Como foi feito
 
 | Parte | Ferramenta |
 |---|---|
+| 3D | Three.js, com a sala gerada em código e texturas desenhadas em canvas |
 | Site | Vite, HTML, CSS e JavaScript, sem framework |
 | Fontes | Fraunces e Manrope (Fontsource) |
 | Hospedagem | Vercel |
@@ -25,9 +29,10 @@ As cores vêm do próprio currículo dela (marrom, pêssego e creme).
 ## Estrutura
 
 ```
-index.html        página e textos fixos
-src/data.js       conteúdo: áreas, trajetória, formação, habilidades e contato
-src/main.js       monta as seções, luz da capa, dimmer e animações
+index.html        página, ferramentas, bandeja e janelas
+src/data.js       conteúdo: perfil, áreas, trajetória, formação, habilidades e contato
+src/scene.js      a sala em 3D: modelagem x render, luzes, cenas, balde de tinta
+src/main.js       interface: ferramentas, painéis, estrutura, materiais e barra de status
 src/style.css     visual e responsividade
 public/img/       fotos
 ```

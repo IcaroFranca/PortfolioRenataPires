@@ -2,150 +2,262 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/manrope';
 import './style.css';
 import { inject } from '@vercel/analytics';
-import { AREAS, TIMELINE, FORMACAO, SWATCHES, CONTACT } from './data.js';
+import { AREAS, TIMELINE, FORMACAO, SWATCHES, CONTACT, TRAITS } from './data.js';
 
 inject();
 
 const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* ------------------------------------------------------------ ícones */
+/* ============================================================ conteúdo */
 const ICONS = {
   cube: '<path d="M24 6 40 15v18L24 42 8 33V15z"/><path d="M8 15l16 9 16-9M24 24v18"/>',
   bulb: '<path d="M24 4v6M14 10l3 4M34 10l-3 4"/><path d="M16 18h16l-3 12H19z"/><path d="M20 30v6h8v-6M21 40h6"/>',
   ruler: '<path d="M6 34 34 6l8 8-28 28z"/><path d="M14 26l3 3M18 22l4 4M22 18l3 3M26 14l4 4M30 10l3 3"/>',
 };
-const icon = (k) => `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const icon = (k) => `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
-/* ------------------------------------------------------------ conteúdo */
-$('#cards').innerHTML = AREAS.map((a) => `
-  <article class="card" data-area="${a.id}">
-    <div class="card-top"><span class="card-n">${a.n}</span>${icon(a.icon)}</div>
-    <h3>${esc(a.title)}</h3>
-    <p class="card-tool">${esc(a.tool)}</p>
-    <p>${esc(a.text)}</p>
+$('#traits').innerHTML = TRAITS.map((t) => `<li>${esc(t)}</li>`).join('');
+
+$('#components').innerHTML = AREAS.map((a) => `
+  <article class="comp">
+    <div class="comp-thumb">${icon(a.icon)}</div>
+    <div class="comp-body">
+      <h3>${esc(a.title)}</h3>
+      <p class="comp-tool">${esc(a.tool)}</p>
+      <p>${esc(a.text)}</p>
+    </div>
   </article>`).join('');
 
-$('#timeline').innerHTML = TIMELINE.map((t) => `
-  <li class="tl${t.current ? ' is-current' : ''}">
-    <p class="tl-period">${esc(t.period)}${t.current ? '<span class="now">atual</span>' : ''}</p>
-    <div class="tl-body">
-      <h3>${esc(t.role)}</h3>
-      <p class="tl-org">${esc(t.org)}</p>
-      <p>${esc(t.text)}</p>
-    </div>
-  </li>`).join('');
-
-$('#formacao').innerHTML = FORMACAO.map((f) => `<li><span>${esc(f.title)}</span><em>${esc(f.note)}</em></li>`).join('');
-
-$('#swatches').innerHTML = SWATCHES.map((s, i) => `
-  <li class="sw">
-    <button class="sw-inner" type="button" aria-pressed="false" aria-label="${esc(s.name)}: ${esc(s.back)}">
-      <span class="sw-face sw-front">
-        <span class="sw-chip f-${s.finish}" aria-hidden="true"></span>
-        <span class="sw-meta"><b>${esc(s.name)}</b><small>${esc(s.material)}</small></span>
-        <span class="sw-ref" aria-hidden="true">REF. ${String(i + 1).padStart(2, '0')}</span>
-      </span>
-      <span class="sw-face sw-back" aria-hidden="true">
-        <small>${esc(s.kind)}</small>
-        <span>${esc(s.back)}</span>
-      </span>
+// estrutura (outliner): trajetória + formação como grupos
+const groupIcon = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4.5 8 1.5l6 3v7l-6 3-6-3z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+const outlineItems = [
+  ...TIMELINE.map((t, i) => ({
+    label: t.role, meta: `${t.org} · ${t.period}`, current: t.current, open: i === 0, children: t.items,
+  })),
+  { label: 'Formação e cursos', meta: `${FORMACAO.length} itens`, open: false, children: FORMACAO.map((f) => `${f.title} — ${f.note}`) },
+];
+$('#outliner').innerHTML = outlineItems.map((it, i) => `
+  <li class="ol-item${it.current ? ' is-current' : ''}" role="treeitem" aria-expanded="${it.open}">
+    <button class="ol-row" type="button" aria-controls="ol-${i}">
+      <span class="ol-tri" aria-hidden="true">▸</span>${groupIcon}
+      <span class="ol-label">${esc(it.label)}</span>
+      ${it.current ? '<span class="ol-now">atual</span>' : ''}
+      <span class="ol-meta">${esc(it.meta)}</span>
     </button>
+    <ul class="ol-children" id="ol-${i}" role="group">
+      ${it.children.map((c) => `<li role="treeitem"><span class="ol-dot" aria-hidden="true"></span>${esc(c)}</li>`).join('')}
+    </ul>
   </li>`).join('');
+$('#outliner').addEventListener('click', (e) => {
+  const row = e.target.closest('.ol-row');
+  if (!row) return;
+  const li = row.parentElement;
+  li.setAttribute('aria-expanded', li.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+});
 
-$('#contato-list').innerHTML = CONTACT.map((c) => {
+$('#contact').innerHTML = CONTACT.map((c) => {
   const v = c.href ? `<a href="${esc(c.href)}">${esc(c.v)}<span aria-hidden="true"> ↗</span></a>` : `<span>${esc(c.v)}</span>`;
   return `<li><span class="ck">${esc(c.k)}</span>${v}</li>`;
 }).join('');
 
-// virar amostras no toque/clique (no hover o CSS já vira)
-$('#swatches').addEventListener('click', (e) => {
-  const b = e.target.closest('.sw-inner');
-  if (!b) return;
-  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+// materiais: grade grande + mini no balde
+$('#swatches').innerHTML = SWATCHES.map((s, i) => `
+  <li role="option" aria-selected="${i === 0}" data-id="${s.id}" tabindex="${i === 0 ? 0 : -1}" class="swatch">
+    <span class="chip f-${s.id}" aria-hidden="true"></span>
+    <span class="sw-name">${esc(s.name)}</span>
+    <span class="sw-mat">${esc(s.material)}</span>
+  </li>`).join('');
+$('#mini-swatches').innerHTML = SWATCHES.map((s) => `
+  <li><button type="button" class="mini" data-id="${s.id}" title="${esc(s.material)} · ${esc(s.name)}" aria-pressed="false"><span class="chip f-${s.id}" aria-hidden="true"></span><span class="sr">${esc(s.material)} (${esc(s.name)})</span></button></li>`).join('');
+
+function showMaterial(id) {
+  const s = SWATCHES.find((x) => x.id === id);
+  $$('#swatches .swatch').forEach((el) => {
+    const on = el.dataset.id === id;
+    el.setAttribute('aria-selected', String(on));
+    el.tabIndex = on ? 0 : -1;
+  });
+  $('#mat-detail').innerHTML = `
+    <span class="chip chip-big f-${s.id}" aria-hidden="true"></span>
+    <p class="md-k">${esc(s.kind)}</p>
+    <h3>${esc(s.name)}</h3>
+    <p class="md-mat">${esc(s.material)}</p>
+    <p>${esc(s.back)}</p>
+    <button class="btn btn-primary" type="button" data-paint="${s.id}">Pintar a sala com ${esc(s.material.toLowerCase())} ↑</button>`;
+}
+showMaterial(SWATCHES[0].id);
+$('#swatches').addEventListener('click', (e) => { const li = e.target.closest('.swatch'); if (li) showMaterial(li.dataset.id); });
+$('#swatches').addEventListener('keydown', (e) => {
+  const items = $$('#swatches .swatch');
+  const i = items.indexOf(document.activeElement);
+  if (i < 0) return;
+  const cols = getComputedStyle($('#swatches')).gridTemplateColumns.split(' ').length;
+  const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+  if (step) { e.preventDefault(); const n = items[Math.max(0, Math.min(items.length - 1, i + step))]; showMaterial(n.dataset.id); n.focus(); }
 });
 
-/* ------------------------------------------------------------ cena: luz */
-const room = $('#room');
-const sw = $('#switch');
-const kelvin = $('#kelvin');
-const kOut = $('#kelvin-out');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ============================================================ painéis recolhíveis */
+$$('[data-panel] .panel-h button').forEach((b) => b.addEventListener('click', () => {
+  const p = b.closest('[data-panel]');
+  const open = !p.classList.contains('open');
+  p.classList.toggle('open', open);
+  b.setAttribute('aria-expanded', String(open));
+}));
 
-// 2700 K → âmbar, 4000 K → branco neutro (aproximação para tela)
-const K_STOPS = [
-  [2700, [255, 169, 87]],
-  [3000, [255, 190, 126]],
-  [3500, [255, 214, 170]],
-  [4000, [255, 232, 208]],
-];
-function kToRgb(k) {
-  for (let i = 0; i < K_STOPS.length - 1; i++) {
-    const [k0, c0] = K_STOPS[i];
-    const [k1, c1] = K_STOPS[i + 1];
-    if (k <= k1) {
-      const t = (k - k0) / (k1 - k0);
-      return c0.map((v, j) => Math.round(v + (c1[j] - v) * t));
-    }
+/* ============================================================ barra de status */
+const sbText = $('#sb-text');
+const vcb = $('#vcb');
+const HINTS = {
+  select: 'Selecionar: clique num objeto para ver o que é. Arraste para girar.',
+  orbit: 'Orbitar: arraste para girar a câmera. Ctrl + rolar para zoom.',
+  pan: 'Deslocar: arraste para mover a vista.',
+  paint: 'Balde de tinta: escolha um material na bandeja e clique num objeto.',
+};
+let tool = 'select';
+let paint = null;
+function hint() {
+  if (tool === 'paint' && paint) return `Balde de tinta · ${paint.material} (${paint.name}): clique num objeto para pintar.`;
+  return HINTS[tool];
+}
+function status(text) { sbText.textContent = text; }
+
+/* ============================================================ modelo 3D */
+let api = null;
+const viewport = $('#viewport');
+const leaderLine = $('.leader polyline');
+const leaderDot = $('.leader circle');
+const leaderLabel = $('.leader-label');
+
+function webglOk() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+}
+
+async function boot() {
+  if (!webglOk()) {
+    viewport.classList.add('no-gl');
+    $('#vp-hint').textContent = 'Seu navegador não abriu o 3D. O resto do portfólio continua aqui embaixo.';
+    return;
   }
-  return K_STOPS[K_STOPS.length - 1][1];
-}
-function setKelvin(k) {
-  const [r, g, b] = kToRgb(+k);
-  document.documentElement.style.setProperty('--light', `${r} ${g} ${b}`);
-  kOut.textContent = `${k} K`;
-}
-kelvin.addEventListener('input', () => setKelvin(kelvin.value));
-setKelvin(kelvin.value);
+  const { createScene, kelvinRgb } = await import('./scene.js');
+  api = createScene(viewport, {
+    photo: '/img/renata.jpg',
+    onHover(info) {
+      if (info) { status(`${info.name}${tool === 'paint' && paint ? ` · clique para pintar com ${paint.material.toLowerCase()}` : ''}`); vcb.textContent = info.dims || '—'; }
+      else status(hint());
+    },
+    onSelect(info) {
+      $('#ent-name').textContent = info ? info.name : 'Nada selecionado';
+      $('#ent-dims').textContent = info ? info.dims || '—' : '—';
+      vcb.textContent = info ? info.dims || '—' : '—';
+    },
+    onPaint(info) { status(`${info.name} pintado com ${info.material.toLowerCase()} (${info.software}).`); },
+    onProgress(i, n) { $('#vfb-pass').textContent = i >= n ? 'pronto' : `passe ${i}/${n}`; $('.noise').style.opacity = String(Math.max(0, 0.55 * (1 - i / n))); viewport.classList.toggle('rendering', i < n); },
+  });
 
-function setLit(on) {
-  document.body.classList.toggle('lit', on);
-  sw.setAttribute('aria-pressed', String(on));
-  $('.switch-label', sw).textContent = on ? 'Apagar a luz' : 'Acender a luz';
-}
-sw.addEventListener('click', () => setLit(!document.body.classList.contains('lit')));
+  // etiqueta com linha de chamada até o quadro
+  api.onFrame((p) => {
+    const show = p.visible && api.mode === 'sketch';
+    leaderLabel.style.opacity = show ? '' : '0';
+    $('.leader').style.opacity = show ? '' : '0';
+    if (!show) return;
+    const W = viewport.clientWidth;
+    const lx = Math.min(W - 170, p.x + 70);
+    const ly = Math.max(52, p.y - 64);
+    leaderLabel.style.transform = `translate(${lx}px, ${ly}px)`;
+    leaderLine.setAttribute('points', `${p.x},${p.y} ${lx},${ly + 18}`);
+    leaderDot.setAttribute('cx', p.x);
+    leaderDot.setAttribute('cy', p.y);
+  });
 
-// facho de luz segue o cursor (ou o dedo)
-let target = { x: 0.7, y: 0.45 };
-let cur = { ...target };
-let raf = 0;
-function apply() {
-  room.style.setProperty('--lx', `${(cur.x * 100).toFixed(2)}%`);
-  room.style.setProperty('--ly', `${(cur.y * 100).toFixed(2)}%`);
+  const setLightVar = (k) => { const [r, g, b] = kelvinRgb(+k); document.documentElement.style.setProperty('--light', `${r} ${g} ${b}`); };
+  setLightVar(3000);
+  $('#kelvin').addEventListener('input', (e) => { api.setKelvin(e.target.value); $('#kelvin-out').textContent = `${e.target.value} K`; setLightVar(e.target.value); });
+  $('#dimmer').addEventListener('input', (e) => { api.setDimmer(e.target.value); $('#dim-out').textContent = `${Math.round(e.target.value * 100)}%`; });
+  $$('#lightmix [data-light]').forEach((c) => c.addEventListener('change', () => api.setLight(c.dataset.light, c.checked)));
+  $('#save-img').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = api.saveImage();
+    a.download = 'render-renata-pires.png';
+    a.click();
+  });
 }
-function tick() {
-  cur.x += (target.x - cur.x) * 0.14;
-  cur.y += (target.y - cur.y) * 0.14;
-  apply();
-  if (Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) > 0.0005) raf = requestAnimationFrame(tick);
-  else raf = 0;
-}
-function aim(e) {
-  const r = room.getBoundingClientRect();
-  target = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-  room.classList.add('touched');
-  if (reduce) { cur = { ...target }; apply(); return; }
-  if (!raf) raf = requestAnimationFrame(tick);
-}
-room.addEventListener('pointermove', aim);
-room.addEventListener('pointerdown', aim);
+boot();
 
-// começa com o facho na foto
-function centerOnPhoto() {
-  const r = room.getBoundingClientRect();
-  const p = $('.arch', room).getBoundingClientRect();
-  target = cur = { x: (p.left + p.width / 2 - r.left) / r.width, y: (p.top + p.height * 0.35 - r.top) / r.height };
-  apply();
+/* ---- ferramentas */
+function setTool(t) {
+  tool = t;
+  $$('.tool[data-tool]').forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+  viewport.dataset.tool = t;
+  api?.setTool(t);
+  status(hint());
 }
-centerOnPhoto();
-addEventListener('resize', () => { if (!room.classList.contains('touched')) centerOnPhoto(); });
+function setPaint(id) {
+  paint = SWATCHES.find((s) => s.id === id) || null;
+  $$('.mini').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  api?.setPaint(paint);
+  setTool('paint');
+}
+function setMode(m) {
+  if (!api) return;
+  api.setMode(m);
+  const r = m === 'render';
+  viewport.classList.toggle('is-render', r);
+  $$('.style-card').forEach((b) => { const on = b.dataset.style === m; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+  const rb = $('[data-act="render"]');
+  rb.classList.toggle('is-on', r);
+  rb.setAttribute('aria-pressed', String(r));
+  status(r ? 'Render: ajuste as luzes no painel. Arraste para girar e o render refaz.' : hint());
+}
+function goScene(name) {
+  api?.goScene(name);
+  $$('.scenetabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.scene === name)));
+}
 
-/* ------------------------------------------------------------ revelar ao rolar */
+$('.toolbar').addEventListener('click', (e) => {
+  const b = e.target.closest('.tool');
+  if (!b) return;
+  if (b.dataset.tool) return setTool(b.dataset.tool);
+  const act = b.dataset.act;
+  if (act === 'zoom-in') api?.zoom(0.8);
+  if (act === 'zoom-out') api?.zoom(1.25);
+  if (act === 'extents') goScene('ambiente');
+  if (act === 'render') setMode(api?.mode === 'render' ? 'sketch' : 'render');
+});
+$$('.style-card').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.style)));
+$('.scenetabs').addEventListener('click', (e) => { const b = e.target.closest('[data-scene]'); if (b) goScene(b.dataset.scene); });
+$('#mini-swatches').addEventListener('click', (e) => { const b = e.target.closest('.mini'); if (b) setPaint(b.dataset.id); });
+$('#clear-paint').addEventListener('click', () => { api?.clearPaint(); status('Pintura removida. O modelo voltou ao original.'); });
+$('#mat-detail').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-paint]');
+  if (!b) return;
+  setPaint(b.dataset.paint);
+  $('#modelo').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
+// atalhos de teclado, como no programa
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setTool('select'); }
+  else if (k === 'o') setTool('orbit');
+  else if (k === 'h') setTool('pan');
+  else if (k === 'b') setTool('paint');
+  else if (k === 'z' && e.shiftKey) goScene('ambiente');
+  else if (k === 'r') setMode(api?.mode === 'render' ? 'sketch' : 'render');
+});
+
+// some a dica do viewport depois da primeira interação
+if (matchMedia('(hover: none)').matches) $('#vp-hint').textContent = 'Arraste para girar · pinça para zoom';
+viewport.addEventListener('pointerdown', () => $('#vp-hint').classList.add('gone'), { once: true });
+
+/* ============================================================ menu ativo ao rolar */
+const links = $$('.menubar a');
 const io = new IntersectionObserver((entries) => {
-  for (const en of entries) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-}, { rootMargin: '0px 0px -10% 0px' });
-document.querySelectorAll('.sec-head, .card, .tl, .sw, .sobre-grid, .formacao, .contato-card').forEach((el) => io.observe(el));
-
-// header ganha fundo depois da cena
-const top = $('.top');
-new IntersectionObserver(([en]) => top.classList.toggle('solid', !en.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(room);
+  for (const en of entries) {
+    if (!en.isIntersecting) continue;
+    links.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === `#${en.target.id}`));
+  }
+}, { rootMargin: '-45% 0px -50% 0px' });
+$$('main > section[id]').forEach((s) => io.observe(s));
