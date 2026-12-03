@@ -53,6 +53,12 @@ O currículo que o site oferece para baixar (`public/curriculo-renata-pires.pdf`
 npm run curriculo
 ```
 
+Também há uma versão **ATS** (para sistemas de recrutamento e IAs): uma coluna, texto puro, títulos padrão, sem tabelas nem ícones. Os dados ficam em `curriculo/ats.py`, que gera `curriculo/renata-pires-curriculo-ats.docx` e `.pdf` (só precisa do Python e, para o PDF, do Chrome ou do Edge):
+
+```bash
+python curriculo/ats.py
+```
+
 O endereço do portfólio no currículo (`renata-pires.vercel.app`) é provisório: troque pelo endereço definitivo depois do deploy e gere o PDF de novo.
 
 ## Rodar localmente
