@@ -72,11 +72,12 @@ const LINE_ICONS = {
 function skillIcon(s, size = 40) {
   const i = s.icon || {};
   if (i.brand) return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path fill="${i.color}" d="${i.brand}"/></svg>`;
+  if (i.img) return `<img class="ico-img${i.wide ? ' is-wide' : ''}" src="${esc(i.img)}" alt="" width="${size}" height="${size}" loading="lazy" />`;
   if (i.line) return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[i.line]}</svg>`;
   return `<span class="ico-mono" aria-hidden="true">${esc(i.mono || s.name[0])}</span>`;
 }
 const tileClass = (s) => `ico-tile${s.icon?.line ? ' is-line' : ''}${s.icon?.mono ? ' is-mono' : ''}`;
-const tileStyle = (s) => (s.icon?.brand ? ` style="--brand:${s.icon.color}"` : '');
+const tileStyle = (s) => (s.icon?.color ? ` style="--brand:${s.icon.color}"` : '');
 
 // habilidades: grade com ícones + materiais no balde do 3D
 $('#swatches').innerHTML = SWATCHES.map((s, i) => `

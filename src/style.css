@@ -376,6 +376,10 @@ p { margin: 0; }
 .ico-tile svg { width: 36%; height: auto; }
 .ico-tile.is-line { background: #f4ece3; border-color: #e6d9cb; color: var(--terra); }
 .ico-tile.is-line svg { width: 34%; }
+.ico-img { width: 36%; height: auto; border-radius: 22%; }
+.ico-img.is-wide { width: 62%; border-radius: 0; }
+.ico-big .ico-img { width: 52%; }
+.ico-big .ico-img.is-wide { width: 80%; }
 .ico-tile.is-mono { background: var(--ui-2); border-color: var(--line); }
 .ico-mono { font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--ink-2); }
 .ico-big { width: 108px; aspect-ratio: 1; margin-bottom: 10px; }

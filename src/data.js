@@ -76,7 +76,8 @@ export const TRAITS = ['Boa comunicação', 'Trabalho em equipe', 'Proativa', 'R
 // Habilidades. Cada uma aparece com um ícone e também é um material no balde de tinta do 3D.
 // Softwares na ordem em que a Renata disse que mais usa.
 // icon.brand: logotipo (caminho SVG de simple-icons.org, viewBox 0 0 24 24) na cor da marca.
-// icon.mono: ícone provisório com a inicial, até ter o logotipo oficial do software.
+// icon.img: arquivo do logotipo oficial em public/img/logos (baixado do site do fabricante).
+// icon.mono: ícone provisório com a inicial, se faltar o logotipo.
 // icon.line: ícone de traço desenhado para o site (ver LINE_ICONS em main.js).
 export const SWATCHES = [
   {
@@ -92,17 +93,17 @@ export const SWATCHES = [
   {
     id: 'wood', name: 'Promob', material: 'Carvalho natural', kind: 'Software · 3D', color: '#b5875a', pattern: 'wood', rough: 0.6,
     back: 'Ambientes e móveis planejados em 3D.',
-    icon: { mono: 'P' },
+    icon: { img: '/img/logos/promob.webp', wide: true, color: '#1a1a1a' },
   },
   {
     id: 'marble', name: 'V-Ray', material: 'Mármore branco', kind: 'Software · Render', color: '#f1ede8', pattern: 'marble', rough: 0.2,
     back: 'Imagens realistas do projeto, com luz e materiais.',
-    icon: { mono: 'V' },
+    icon: { img: '/img/logos/vray.svg', color: '#2857af' },
   },
   {
     id: 'reeded', name: 'Enscape', material: 'Vidro canelado', kind: 'Software · Render', color: '#c9d6cf', pattern: 'reeded', rough: 0.15,
     back: 'Render e passeio pelo ambiente em tempo real.',
-    icon: { mono: 'E' },
+    icon: { img: '/img/logos/enscape.svg', color: '#f7941d' },
   },
   {
     id: 'terracotta', name: 'Comunicação', material: 'Terracota', kind: 'Pessoas', color: '#b2603e', pattern: 'grain', rough: 0.9,
