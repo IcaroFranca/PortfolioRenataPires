@@ -2,7 +2,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/manrope';
 import './style.css';
 import { inject } from '@vercel/analytics';
-import { AREAS, TIMELINE, NEXT_STEP, FORMACAO, SKILLS, MATERIALS, CONTACT, TRAITS } from './data.js';
+import { PROFILE, AREAS, TIMELINE, NEXT_STEP, FORMACAO, SKILLS, MATERIALS, CONTACT } from './data.js';
 
 inject();
 
@@ -18,7 +18,13 @@ const ICONS = {
 };
 const icon = (k) => `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
-$('#traits').innerHTML = TRAITS.map((t) => `<li>${esc(t)}</li>`).join('');
+// sobre: anos com projetos contados a partir de PROFILE.since, para não ficar desatualizado
+{
+  const [y, m] = PROFILE.since.split('-').map(Number);
+  const now = new Date();
+  const anos = Math.floor((now.getFullYear() * 12 + now.getMonth() - (y * 12 + m - 1)) / 12);
+  $('#stat-anos').textContent = `${anos} ${anos === 1 ? 'ano' : 'anos'}`;
+}
 
 $('#components').innerHTML = AREAS.map((a) => `
   <article class="comp">
@@ -51,6 +57,7 @@ function skillIcon(s, size = 40) {
   return `<span class="ico-mono" aria-hidden="true">${esc(i.mono || s.name[0])}</span>`;
 }
 const STACK = SKILLS.filter((s) => s.group);
+$('#stat-stack').textContent = STACK.length;
 const SOFT = SKILLS.filter((s) => !s.group);
 const iconBox = (s, size, cls = '') => `<span class="ibox${s.icon?.line ? ' is-line' : ''}${s.icon?.img && s.icon?.wide ? ' is-wide' : ''} ${cls}"${s.icon?.color ? ` style="--brand:${s.icon.color}"` : ''}>${skillIcon(s, size)}</span>`;
 

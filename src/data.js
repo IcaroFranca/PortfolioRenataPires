@@ -7,7 +7,7 @@ export const PROFILE = {
   org: 'Flexibase',
   study: 'Arquitetura e Urbanismo (cursando)',
   city: 'Aparecida de Goiânia — GO',
-  since: '2022',
+  since: '2022-02', // primeiro mês com projetos (Carol Santana Interiores)
 };
 
 export const AREAS = [
@@ -83,7 +83,6 @@ export const FORMACAO = [
   { title: 'Arquitetura e Urbanismo', note: 'cursando · previsão: 1º sem. de 2028', step: 'Arquiteta e urbanista', icon: { line: 'cap' } },
 ];
 
-export const TRAITS = ['Boa comunicação', 'Trabalho em equipe', 'Proativa', 'Resiliência'];
 
 // Habilidades: os softwares (com group) formam a stack; os outros são o jeito de trabalhar.
 // Softwares na ordem em que a Renata disse que mais usa.
