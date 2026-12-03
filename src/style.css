@@ -27,7 +27,9 @@
 
   --tb-h: 40px;
   --sb-h: 30px;
-  --max: 1180px;
+  --max: 1240px;                         /* coluna de conteúdo (igual ao site do Lucas) */
+  --pad: clamp(18px, 4vw, 56px);         /* margem lateral mínima */
+  --gutter: max(var(--pad), calc((100% - var(--max)) / 2));
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -257,12 +259,12 @@ p { margin: 0; }
 /* =========================================================== boas-vindas (capa) */
 .welcome {
   min-height: calc(100svh - var(--tb-h) - var(--sb-h));
-  display: grid; place-items: center;
-  padding: clamp(16px, 4vw, 48px) 16px;
+  display: grid; align-items: center;
+  padding: clamp(16px, 4vw, 48px) var(--gutter);
 }
-.wl-win { width: 100%; max-width: var(--max); }
-.wl-win > .dlg-h { padding: 0 clamp(20px, 4vw, 40px); }
-.wl-body { display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(24px, 4vw, 48px) clamp(20px, 4vw, 40px) clamp(32px, 5vw, 56px); }
+.wl-win { width: 100%; }
+
+.wl-body { display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(24px, 4vw, 48px) 0 clamp(32px, 5vw, 56px); }
 .wl-k { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .wl-name { font-family: var(--serif); font-size: clamp(64px, 10vw, 136px); line-height: .9; letter-spacing: -0.03em; margin: 16px 0 22px; font-variation-settings: 'opsz' 144, 'SOFT' 50; }
 .wl-name em { color: var(--terra); }
@@ -279,7 +281,7 @@ p { margin: 0; }
 .wl-tag { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 13px; font-weight: 700; }
 .wl-tag span { font-weight: 400; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--sel); padding: 2px 7px; border-radius: 4px; }
 
-.wl-recent { border-top: 1px solid var(--line); margin: 0 clamp(20px, 4vw, 40px); padding: 18px 0 4px; }
+.wl-recent { border-top: 1px solid var(--line); padding: 18px 0 4px; }
 .wl-recent-h { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
 .recent { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .recent a { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-decoration: none; padding: 8px 0; }
@@ -299,7 +301,7 @@ p { margin: 0; }
   .recent { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
-  .welcome { min-height: 0; place-items: stretch; padding: 12px; }
+  .welcome { min-height: 0; place-items: stretch; padding: 12px var(--pad) 24px; }
   .wl-body { grid-template-columns: 1fr; }
   .wl-photo { width: min(220px, 64%); justify-self: start; }
   .sel-box img { max-height: 300px; min-height: 0; }
@@ -316,8 +318,8 @@ p { margin: 0; }
 main { counter-reset: sec; }
 .dlg {
   counter-increment: sec;
-  max-width: var(--max); margin: 0 auto;
-  padding: clamp(72px, 9vw, 120px) clamp(20px, 4vw, 40px);
+  margin: 0;
+  padding: clamp(72px, 9vw, 120px) var(--gutter);
   border-top: 1px solid var(--line);
   display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: clamp(24px, 4vw, 56px);
 }
@@ -531,7 +533,7 @@ main { counter-reset: sec; }
 .contact a:hover { color: var(--sel); }
 @media (max-width: 560px) { .contact li { grid-template-columns: 1fr; gap: 2px; } }
 
-.credits { max-width: var(--max); margin: 32px auto 24px; padding: 0 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+.credits { margin: 32px 0 24px; padding: 0 var(--gutter); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
 .credits a { color: var(--ink); }
 
 /* =========================================================== barra de status */
