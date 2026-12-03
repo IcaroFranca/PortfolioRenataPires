@@ -312,7 +312,7 @@ p { margin: 0; }
 
 /* =========================================================== seções
    Sem caixas: cada seção é uma faixa aberta, separada por uma linha fina.
-   À esquerda fica a etiqueta do programa (número, ícone, nome da janela), fixa enquanto a seção rola. */
+   À esquerda fica a etiqueta do programa (número, ícone, nome da janela), parada no topo da seção. */
 main { counter-reset: sec; }
 .dlg {
   counter-increment: sec;
@@ -322,7 +322,7 @@ main { counter-reset: sec; }
   display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: clamp(24px, 4vw, 56px);
 }
 .dlg-h {
-  align-self: start; position: sticky; top: calc(var(--tb-h) + 28px);
+  align-self: start; padding-top: 10px;
   display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; row-gap: 2px;
   font-size: 13px; font-weight: 700; color: var(--ink);
 }
