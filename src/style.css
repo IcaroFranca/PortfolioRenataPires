@@ -464,6 +464,8 @@ main { counter-reset: sec; }
 .ibox img { border-radius: 6px; }
 .ibox.is-wide img { width: 44px; height: auto; border-radius: 0; }
 .ibox.is-line { background: #f4ece3; border-color: #e6d9cb; }
+/* ícone de traço com cor própria (ex.: e-mail azul, local vermelho) */
+.ibox.is-line[style*="--brand"] { background: color-mix(in srgb, var(--brand) 9%, #fff); border-color: color-mix(in srgb, var(--brand) 22%, transparent); color: var(--brand); }
 .ibox.ibox-sm { width: 30px; height: 30px; border-radius: 7px; }
 .ibox.ibox-sm svg, .ibox.ibox-sm img { width: 18px; height: 18px; }
 .ibox.ibox-sm.is-wide img { width: 26px; height: auto; }
@@ -517,8 +519,6 @@ main { counter-reset: sec; }
 /* contato */
 .contato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
 .contato .dlg-title { max-width: 13ch; }
-.btn-wa { margin-top: 28px; gap: 10px; min-height: 48px; padding: 0 22px; font-size: 15px; background: #1fa855; border-color: #1fa855; color: #fff; }
-.btn-wa:hover { background: #178a45; border-color: #178a45; }
 .contact { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .contact li { border-bottom: 1px solid var(--line); }
 .ct-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 18px 8px 18px 0; text-decoration: none; color: var(--ink); }

@@ -111,8 +111,6 @@ $('#contact').innerHTML = CONTACT.map((c) => {
   const ext = c.external ? ' target="_blank" rel="noopener"' : '';
   return `<li><a class="ct-row" href="${esc(c.href)}"${ext}>${inner}<span class="ct-go" aria-hidden="true">↗</span></a></li>`;
 }).join('');
-const wa = CONTACT.find((c) => c.k === 'WhatsApp');
-if (wa) $('#cta-wa').href = wa.href;
 
 $('#mini-swatches').innerHTML = MATERIALS.map((m) => `
   <li><button type="button" class="mini" data-id="${m.id}" title="${esc(m.name)}" aria-pressed="false"><span class="chip f-${m.id}" aria-hidden="true"></span><span class="sr">${esc(m.name)}</span></button></li>`).join('');
