@@ -47,6 +47,7 @@ const LINE_ICONS = {
   cap: '<path d="M2 9.5 12 4.5l10 5-10 5z"/><path d="M6 11.5v4.5c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5"/><path d="M22 9.5v5.5"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
   pin: '<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/>',
   sprout: '<path d="M12 21v-8.5"/><path d="M12 12.5C12 8 15 5 20.5 5c0 5.3-3.4 7.5-8.5 7.5z"/><path d="M12 15c0-3.4-2.7-6-7.5-6 0 4.4 2.7 6 7.5 6z"/><path d="M7 21h10"/>',
 };
 function skillIcon(s, size = 40) {
@@ -120,7 +121,8 @@ $('#contact').innerHTML = CONTACT.map((c) => {
   const inner = `${iconBox(c, 22)}<span class="ct-txt"><span class="ck">${esc(c.k)}</span><span class="cv">${esc(c.v)}</span></span>`;
   if (!c.href) return `<li><div class="ct-row">${inner}</div></li>`;
   const ext = c.external ? ' target="_blank" rel="noopener"' : '';
-  return `<li><a class="ct-row" href="${esc(c.href)}"${ext}>${inner}<span class="ct-go" aria-hidden="true">↗</span></a></li>`;
+  const dl = c.download ? ` download="${esc(c.download)}"` : '';
+  return `<li><a class="ct-row${c.download ? ' is-dl' : ''}" href="${esc(c.href)}"${ext}${dl}>${inner}<span class="ct-go" aria-hidden="true">${c.download ? '↓' : '↗'}</span></a></li>`;
 }).join('');
 
 $('#mini-swatches').innerHTML = MATERIALS.map((m) => `

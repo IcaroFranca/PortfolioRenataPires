@@ -45,6 +45,16 @@ public/img/       fotos
 
 Para trocar um texto, uma data ou um contato, mexa em `src/data.js`.
 
+## Currículo em PDF
+
+O currículo que o site oferece para baixar (`public/curriculo-renata-pires.pdf`) é gerado a partir de `curriculo/curriculo.html`, uma página A4 sem foto, com os links de WhatsApp, e-mail e portfólio clicáveis. Depois de mudar o HTML, gere o PDF de novo (precisa do Chrome ou do Edge instalado):
+
+```bash
+npm run curriculo
+```
+
+O endereço do portfólio no currículo (`renata-pires.vercel.app`) é provisório: troque pelo endereço definitivo depois do deploy e gere o PDF de novo.
+
 ## Rodar localmente
 
 ```bash

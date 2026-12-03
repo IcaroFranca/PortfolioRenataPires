@@ -537,6 +537,7 @@ main { counter-reset: sec; }
 .ct-go { font-size: 20px; color: var(--ink-3); transition: transform .2s var(--ease), color .2s; }
 a.ct-row:hover .cv { color: var(--sel); }
 a.ct-row:hover .ct-go { color: var(--sel); transform: translate(3px, -3px); }
+a.ct-row.is-dl:hover .ct-go { transform: translateY(3px); }
 a.ct-row:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
 div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
 @media (max-width: 900px) { .contato { grid-template-columns: 1fr; align-items: start; } }
