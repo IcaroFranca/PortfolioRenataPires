@@ -63,6 +63,14 @@ export const TIMELINE = [
   },
 ];
 
+// Degrau tracejado no topo da escada: o que vem depois.
+export const NEXT_STEP = {
+  period: 'em andamento',
+  role: 'Arquiteta e urbanista',
+  org: 'Graduação em Arquitetura e Urbanismo',
+  items: ['O próximo degrau'],
+};
+
 export const FORMACAO = [
   { title: 'Arquitetura e Urbanismo', note: 'cursando' },
   { title: 'Curso de Promob', note: 'curso' },

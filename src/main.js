@@ -2,7 +2,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/manrope';
 import './style.css';
 import { inject } from '@vercel/analytics';
-import { AREAS, TIMELINE, FORMACAO, SKILLS, MATERIALS, CONTACT, TRAITS } from './data.js';
+import { AREAS, TIMELINE, NEXT_STEP, FORMACAO, SKILLS, MATERIALS, CONTACT, TRAITS } from './data.js';
 
 inject();
 
@@ -30,32 +30,24 @@ $('#components').innerHTML = AREAS.map((a) => `
     </div>
   </article>`).join('');
 
-// estrutura (outliner): trajetória + formação como grupos
-const groupIcon = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4.5 8 1.5l6 3v7l-6 3-6-3z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
-const outlineItems = [
-  ...TIMELINE.map((t, i) => ({
-    label: t.role, meta: `${t.org} · ${t.period}`, current: t.current, open: i === 0, children: t.items,
-  })),
-  { label: 'Formação e cursos', meta: `${FORMACAO.length} itens`, open: false, children: FORMACAO.map((f) => `${f.title} — ${f.note}`) },
-];
-$('#outliner').innerHTML = outlineItems.map((it, i) => `
-  <li class="ol-item${it.current ? ' is-current' : ''}" role="treeitem" aria-expanded="${it.open}">
-    <button class="ol-row" type="button" aria-controls="ol-${i}">
-      <span class="ol-tri" aria-hidden="true">▸</span>${groupIcon}
-      <span class="ol-label">${esc(it.label)}</span>
-      ${it.current ? '<span class="ol-now">atual</span>' : ''}
-      <span class="ol-meta">${esc(it.meta)}</span>
-    </button>
-    <ul class="ol-children" id="ol-${i}" role="group">
-      ${it.children.map((c) => `<li role="treeitem"><span class="ol-dot" aria-hidden="true"></span>${esc(c)}</li>`).join('')}
-    </ul>
-  </li>`).join('');
-$('#outliner').addEventListener('click', (e) => {
-  const row = e.target.closest('.ol-row');
-  if (!row) return;
-  const li = row.parentElement;
-  li.setAttribute('aria-expanded', li.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
-});
+// trajetória em escada: do mais antigo (degrau de baixo) ao atual, mais o próximo degrau tracejado
+const STEPS = [...TIMELINE].reverse().concat({ ...NEXT_STEP, future: true });
+const yearOf = (t) => (t.future ? 'próximo' : (t.period.match(/\d{4}/) || [''])[0]);
+$('#stairs').style.setProperty('--n', STEPS.length);
+$('#stairs').innerHTML = STEPS.map((t, i) => `
+  <li class="step${t.current ? ' is-current' : ''}${t.future ? ' is-future' : ''}" style="--i:${i}">
+    <div class="step-card">
+      <p class="step-period">${esc(t.period)}${t.current ? '<span class="step-now">atual</span>' : ''}</p>
+      <h3>${esc(t.role)}</h3>
+      <p class="step-org">${esc(t.org)}</p>
+      <ul class="step-items">${t.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>
+    <div class="step-block" aria-hidden="true">
+      <span class="step-year">${esc(yearOf(t))}</span>
+      <span class="step-n">degrau ${i + 1}</span>
+    </div>
+  </li>`).join('') + `<li class="climber" aria-hidden="true"><svg viewBox="0 0 24 40" width="22" height="38"><circle cx="12" cy="5" r="4"/><path d="M12 10c-3.5 0-5.5 2.2-5.5 6v8h3v14h5V24h3v-8c0-3.8-2-6-5.5-6z"/></svg></li>`;
+$('#formacao').innerHTML = FORMACAO.map((f) => `<li><span>${esc(f.title)}</span><em>${esc(f.note)}</em></li>`).join('');
 
 $('#contact').innerHTML = CONTACT.map((c) => {
   const v = c.href ? `<a href="${esc(c.href)}">${esc(c.v)}<span aria-hidden="true"> ↗</span></a>` : `<span>${esc(c.v)}</span>`;
@@ -134,6 +126,49 @@ function hint() {
   return HINTS[tool];
 }
 function status(text) { sbText.textContent = text; }
+
+/* ============================================================ escada da trajetória */
+// a escada sobe conforme a página rola
+{
+  const stairs = $('#stairs');
+  const steps = $$('.step', stairs);
+  const climber = $('.climber', stairs);
+  const n = steps.length;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = -1;
+  let raf = 0;
+  function update() {
+    raf = 0;
+    const r = stairs.getBoundingClientRect();
+    const vh = innerHeight;
+    const p = still ? 1 : Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.65)));
+    const t = p * n;
+    let top = -1;
+    steps.forEach((el, i) => {
+      const g = Math.min(1, Math.max(0, t - i));
+      el.style.setProperty('--g', g.toFixed(3));
+      el.classList.toggle('is-up', g > 0.85);
+      if (g > 0.85 && !el.classList.contains('is-future')) top = i;
+    });
+    // no celular a escada é mais larga que a tela: a vista acompanha a subida
+    const wrap = stairs.parentElement;
+    const extra = wrap.scrollWidth - wrap.clientWidth;
+    if (extra > 0 && !wrap.matches(':hover')) wrap.scrollLeft = extra * Math.min(1, Math.max(0, (t - 1) / (n - 1.5)));
+    if (top >= 0) {
+      const blk = $('.step-block', steps[top]);
+      climber.style.transform = `translate(${steps[top].offsetLeft + steps[top].offsetWidth / 2 - 11}px, ${-blk.offsetHeight}px)`;
+      climber.classList.add('on');
+    } else climber.classList.remove('on');
+    if (top !== last && r.top < vh && r.bottom > 0 && top >= 0) {
+      status(`Empurrar/Puxar · degrau ${top + 1} de ${n - 1}: ${TIMELINE[TIMELINE.length - 1 - top].role}`);
+      last = top;
+    }
+  }
+  const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  update();
+}
 
 /* ============================================================ modelo 3D */
 let api = null;
