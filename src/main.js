@@ -30,25 +30,6 @@ $('#components').innerHTML = AREAS.map((a) => `
     </div>
   </article>`).join('');
 
-// trajetória em escada: do mais antigo (degrau de baixo) ao atual, mais o próximo degrau tracejado
-const STEPS = [...TIMELINE].reverse().concat({ ...NEXT_STEP, future: true });
-const yearOf = (t) => (t.future ? 'próximo' : (t.period.match(/\d{4}/) || [''])[0]);
-$('#stairs').style.setProperty('--n', STEPS.length);
-$('#stairs').innerHTML = STEPS.map((t, i) => `
-  <li class="step${t.current ? ' is-current' : ''}${t.future ? ' is-future' : ''}" style="--i:${i}">
-    <div class="step-card">
-      <p class="step-period">${esc(t.period)}${t.current ? '<span class="step-now">atual</span>' : ''}</p>
-      <h3>${esc(t.role)}</h3>
-      <p class="step-org">${esc(t.org)}</p>
-      <ul class="step-items">${t.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    </div>
-    <span class="step-dim" aria-hidden="true"></span>
-    <div class="step-block" aria-hidden="true">
-      <span class="step-year">${esc(yearOf(t))}</span>
-      <span class="step-n">degrau ${i + 1}</span>
-    </div>
-  </li>`).join('');
-$('#formacao').innerHTML = FORMACAO.map((f) => `<li><span>${esc(f.title)}</span><em>${esc(f.note)}</em></li>`).join('');
 
 $('#contact').innerHTML = CONTACT.map((c) => {
   const v = c.href ? `<a href="${esc(c.href)}">${esc(c.v)}<span aria-hidden="true"> ↗</span></a>` : `<span>${esc(c.v)}</span>`;
@@ -60,6 +41,8 @@ const LINE_ICONS = {
   chat: '<path d="M4 4h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3.5V14H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M18 8h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3.5-3H12a2 2 0 0 1-2-2"/><path d="M6 8h6M6 10.5h4"/>',
   team: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><path d="M15.5 4.9a3 3 0 0 1 0 6"/><path d="M17.5 14.4c2 .8 3.5 2.9 3.5 5.6"/>',
   bolt: '<path d="M13.5 2 4.5 13.5H11L10 22l9-11.5h-6.5z"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+  cap: '<path d="M2 9.5 12 4.5l10 5-10 5z"/><path d="M6 11.5v4.5c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5"/><path d="M22 9.5v5.5"/>',
   sprout: '<path d="M12 21v-8.5"/><path d="M12 12.5C12 8 15 5 20.5 5c0 5.3-3.4 7.5-8.5 7.5z"/><path d="M12 15c0-3.4-2.7-6-7.5-6 0 4.4 2.7 6 7.5 6z"/><path d="M7 21h10"/>',
 };
 function skillIcon(s, size = 40) {
@@ -100,6 +83,29 @@ $('#soft').innerHTML = SOFT.map((s) => `
 $('#hero-stack').innerHTML = STACK.map((s) => `<li title="${esc(s.name)} · ${esc(s.group)}">${iconBox(s, 22, 'ibox-sm')}<span>${esc(s.name)}</span></li>`).join('');
 
 // balde de tinta: materiais do 3D, independentes da stack e das habilidades
+// trajetória em escada: do mais antigo (degrau de baixo) ao atual, mais o próximo degrau tracejado
+const STEPS = [...TIMELINE].reverse().concat({ ...NEXT_STEP, future: true });
+// cursos de cada degrau, com o ícone resolvido (software da stack ou ícone próprio)
+const coursesOf = (t) => FORMACAO.filter((f) => f.step === t.role).map((f) => ({ ...f, icon: f.icon || SKILLS.find((k) => k.id === f.skill)?.icon }));
+const yearOf = (t) => (t.future ? 'próximo' : (t.period.match(/\d{4}/) || [''])[0]);
+$('#stairs').style.setProperty('--n', STEPS.length);
+$('#stairs').innerHTML = STEPS.map((t, i) => `
+  <li class="step${t.current ? ' is-current' : ''}${t.future ? ' is-future' : ''}" style="--i:${i}">
+    <div class="step-card">
+      <p class="step-period">${esc(t.period)}${t.current ? '<span class="step-now">atual</span>' : ''}</p>
+      <h3>${esc(t.role)}</h3>
+      <p class="step-org">${esc(t.org)}</p>
+      <ul class="step-items">${t.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${coursesOf(t).map((c) => `<p class="step-course">${iconBox(c, 14, 'ibox-xs')}<span><b>${esc(c.title)}</b> · ${esc(c.note)}</span></p>`).join('')}
+    </div>
+    <span class="step-dim" aria-hidden="true"></span>
+    <div class="step-block" aria-hidden="true">
+      <span class="step-year">${esc(yearOf(t))}</span>
+      <span class="step-n">degrau ${i + 1}</span>
+      <span class="step-badges">${coursesOf(t).map((c) => `<span title="${esc(c.title)} · ${esc(c.note)}">${iconBox(c, 18, 'ibox-sm')}</span>`).join('')}</span>
+    </div>
+  </li>`).join('');
+
 $('#mini-swatches').innerHTML = MATERIALS.map((m) => `
   <li><button type="button" class="mini" data-id="${m.id}" title="${esc(m.name)}" aria-pressed="false"><span class="chip f-${m.id}" aria-hidden="true"></span><span class="sr">${esc(m.name)}</span></button></li>`).join('');
 
