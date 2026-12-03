@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <title>Currículo — Renata Pires</title>
 <!--
-  Currículo da Renata em uma página A4. Fonte única: este arquivo.
+  Currículo da Renata em uma página A4, todo em fundo branco. Fonte única: este arquivo.
   Para gerar o PDF que o site oferece para baixar (public/curriculo-renata-pires.pdf):
     npm run curriculo
   Os links (WhatsApp, e-mail, portfólio) ficam clicáveis no PDF.
@@ -17,60 +17,84 @@
   @page { size: A4; margin: 0; }
   :root {
     --ink: #2a211c; --ink-2: #5d4d43; --ink-3: #8a7a6f;
-    --terra: #b2603e; --brown: #7a5d4c; --line: #e2d9ce; --paper: #fbf8f4;
+    --terra: #b2603e; --brown: #7a5d4c; --line: #e4dcd2;
     --serif: 'Fraunces', Georgia, serif; --sans: 'Manrope', Arial, sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body { font: 400 9.6pt/1.5 var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .page { width: 210mm; height: 297mm; padding: 16mm 16mm 14mm; display: flex; flex-direction: column; overflow: hidden; }
+  html, body { margin: 0; background: #fff; }
+  body { font: 400 9.5pt/1.5 var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 14mm 17mm 11mm; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
   a { color: inherit; text-decoration: none; }
-  h1, h2, h3, p, ul { margin: 0; }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; }
   ul { padding: 0; list-style: none; }
 
-  /* cabeçalho */
-  .head { display: grid; grid-template-columns: 1fr auto; gap: 10mm; align-items: end; padding-bottom: 7mm; border-bottom: 1.2pt solid var(--ink); }
-  .name { font-family: var(--serif); font-weight: 400; font-size: 40pt; line-height: .92; letter-spacing: -0.02em; font-variation-settings: 'opsz' 144, 'SOFT' 50; }
+  /* ---------------------------------------------------------------- cabeçalho */
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 10mm; align-items: end; }
+  .kicker { font-size: 7.6pt; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3mm; }
+  .name { font-family: var(--serif); font-weight: 400; font-size: 44pt; line-height: .9; letter-spacing: -0.025em; font-variation-settings: 'opsz' 144, 'SOFT' 50; }
   .name em { color: var(--terra); }
-  .role { margin-top: 3.2mm; font-size: 11pt; font-weight: 700; }
+  .role { margin-top: 3.4mm; font-size: 11pt; font-weight: 700; }
   .role span { color: var(--ink-3); font-weight: 400; }
-  .contacts { display: grid; gap: 1.6mm; font-size: 9pt; text-align: right; }
-  .contacts a, .contacts p { display: flex; justify-content: flex-end; align-items: center; gap: 2mm; }
+  .contacts { display: grid; gap: 1.5mm; font-size: 8.8pt; text-align: right; }
+  .contacts a, .contacts p { display: flex; justify-content: flex-end; align-items: baseline; gap: 2.2mm; }
+  .contacts small { font-size: 7pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
   .contacts b { font-weight: 700; }
-  .contacts small { font-size: 7.5pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  .contacts a b { border-bottom: .6pt solid var(--line); }
+  .contacts a b { border-bottom: .8pt solid var(--terra); }
 
-  /* corpo */
-  .body { flex: 1; display: grid; grid-template-columns: 1.62fr 1fr; gap: 10mm; padding-top: 7mm; }
-  .sec + .sec { margin-top: 6.5mm; }
-  .sec-h { display: flex; align-items: baseline; gap: 2.4mm; margin-bottom: 3mm; font-size: 7.8pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+  /* faixa de números, como no site */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 7mm; border-top: 1.2pt solid var(--ink); border-bottom: .6pt solid var(--line); }
+  .stats div { padding: 3.2mm 0 3mm 4mm; display: flex; flex-direction: column-reverse; gap: .6mm; }
+  .stats div:first-child { padding-left: 0; }
+  .stats div + div { border-left: .6pt solid var(--line); }
+  .stats dd { font-family: var(--serif); font-size: 21pt; line-height: 1; font-variation-settings: 'opsz' 144; }
+  .stats dt { font-size: 7.6pt; color: var(--ink-3); }
+
+  /* ---------------------------------------------------------------- corpo */
+  .body { flex: 1; display: grid; grid-template-columns: 1.6fr 1fr; gap: 10mm; padding-top: 6mm; }
+  .side { border-left: .6pt solid var(--line); padding-left: 8mm; }
+  .sec + .sec { margin-top: 5.6mm; }
+  .sec-h { display: flex; align-items: baseline; gap: 2.4mm; margin-bottom: 3mm; font-size: 7.6pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
   .sec-h i { font-style: normal; font-family: var(--serif); font-weight: 400; font-size: 10pt; letter-spacing: 0; color: var(--terra); }
-  .sec-h::after { content: ''; flex: 1; border-bottom: .6pt solid var(--line); transform: translateY(-1mm); }
 
-  .lead { font-family: var(--serif); font-size: 12pt; line-height: 1.38; color: var(--ink); font-variation-settings: 'opsz' 48; }
-  .summary p + p { margin-top: 2mm; color: var(--ink-2); }
+  .lead { font-family: var(--serif); font-size: 12.4pt; line-height: 1.36; color: var(--ink); font-variation-settings: 'opsz' 48; }
+  .lead em { color: var(--terra); }
+  .summary p + p { margin-top: 2.2mm; color: var(--ink-2); }
 
-  .job { display: grid; grid-template-columns: 30mm 1fr; gap: 4mm; padding: 3.2mm 0; border-top: .6pt solid var(--line); }
+  .job { display: grid; grid-template-columns: 27mm 1fr; gap: 4mm; padding: 3.2mm 0; border-top: .6pt solid var(--line); }
   .job:first-of-type { border-top: 0; padding-top: 0; }
-  .when { font-size: 8.4pt; color: var(--ink-3); padding-top: .6mm; }
-  .when b { display: block; color: var(--terra); font-weight: 700; font-size: 7.4pt; letter-spacing: .1em; text-transform: uppercase; margin-top: .6mm; }
-  .job h3 { font-family: var(--serif); font-weight: 500; font-size: 12pt; line-height: 1.2; }
-  .org { font-weight: 700; color: var(--brown); font-size: 9pt; margin: .4mm 0 1.4mm; }
-  .job li { padding-left: 3.2mm; position: relative; color: var(--ink-2); }
-  .job li::before { content: ''; position: absolute; left: 0; top: 2.1mm; width: 1.2mm; height: 1.2mm; background: var(--terra); border-radius: 50%; }
+  .when { font-size: 8.2pt; color: var(--ink-3); padding-top: .8mm; }
+  .now { display: inline-block; margin-top: 1.2mm; padding: .3mm 2mm; border-radius: 5mm; background: var(--terra); color: #fff; font-size: 6.8pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .job h3 { font-family: var(--serif); font-weight: 500; font-size: 12.4pt; line-height: 1.2; }
+  .org { font-weight: 700; color: var(--brown); font-size: 8.8pt; margin: .4mm 0 1.4mm; }
+  .job li { padding-left: 3.4mm; position: relative; color: var(--ink-2); }
+  .job li::before { content: ''; position: absolute; left: 0; top: 2.1mm; width: 1.3mm; height: 1.3mm; border: .7pt solid var(--terra); transform: rotate(45deg); }
 
-  .side { background: var(--paper); margin: -7mm -16mm 0 0; padding: 7mm 16mm 6mm 7mm; border-left: .6pt solid var(--line); }
-  .item + .item { margin-top: 2.6mm; }
-  .item b { display: block; font-weight: 700; }
-  .item span { color: var(--ink-3); font-size: 8.6pt; }
-  .tools .row { display: grid; grid-template-columns: 19mm 1fr; gap: 2mm; padding: 1.4mm 0; border-top: .6pt solid var(--line); }
-  .tools .row:first-child { border-top: 0; padding-top: 0; }
-  .tools .k { font-size: 7.6pt; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: .4mm; }
-  .tools .v { font-weight: 700; }
-  .chips { display: flex; flex-wrap: wrap; gap: 1.6mm; }
-  .chips li { padding: .9mm 2.6mm; border: .6pt solid var(--line); border-radius: 10mm; background: #fff; font-size: 8.8pt; }
+  /* cursos: uma linha cada (nome à esquerda, situação à direita) */
+  .item { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; padding: 1.2mm 0; }
+  .item + .item { border-top: .6pt solid var(--line); }
+  .item b { font-weight: 700; }
+  .item span { color: var(--ink-3); font-size: 8.2pt; text-align: right; }
+  .item span em { font-style: normal; font-family: var(--serif); color: var(--terra); font-size: 9.5pt; }
+  .degree b { display: block; font-weight: 700; }
+  .degree span { color: var(--ink-3); font-size: 8.2pt; }
+  .degree span em { font-style: normal; font-family: var(--serif); color: var(--terra); font-size: 9.5pt; }
 
-  .foot { display: flex; justify-content: space-between; gap: 6mm; margin-top: 6mm; padding-top: 3mm; border-top: .6pt solid var(--line); font-size: 7.8pt; color: var(--ink-3); }
+  /* softwares com logotipo, agrupados por etapa */
+  .tool { display: grid; grid-template-columns: 7mm 1fr; gap: 2.6mm; align-items: center; padding: 1.2mm 0; }
+  .tool + .tool { border-top: .6pt solid var(--line); }
+  .logo { width: 7mm; height: 7mm; display: grid; place-items: center; }
+  .logo svg, .logo img { width: 5.6mm; height: 5.6mm; display: block; }
+  .logo img.wide { width: 7mm; height: auto; }
+  .tool b { display: block; font-weight: 700; line-height: 1.2; }
+  .tool span { font-size: 7.8pt; color: var(--ink-3); }
+  .group { font-size: 7pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 2mm 0 .4mm; }
+  .group:first-of-type { margin-top: 0; }
+
+  .soft { display: grid; gap: 1.2mm; }
+  .soft li { display: flex; align-items: baseline; gap: 2mm; font-weight: 600; }
+  .soft li::before { content: ''; width: 1.3mm; height: 1.3mm; border: .7pt solid var(--terra); transform: rotate(45deg); flex: none; }
+
+  .foot { display: flex; justify-content: space-between; gap: 6mm; margin-top: 5mm; padding-top: 3mm; border-top: .6pt solid var(--line); font-size: 7.8pt; color: var(--ink-3); }
   .foot a { color: var(--ink); font-weight: 700; }
 </style>
 </head>
@@ -79,6 +103,7 @@
 
   <header class="head">
     <div>
+      <p class="kicker">Currículo</p>
       <h1 class="name">Renata <em>Pires</em></h1>
       <p class="role">Analista de projetos <span>· Arquitetura e interiores</span></p>
     </div>
@@ -90,18 +115,25 @@
     </div>
   </header>
 
+  <dl class="stats">
+    <div><dt>trabalhando com projetos</dt><dd>desde 2022</dd></div>
+    <div><dt>frentes: 3D, luz e executivo</dt><dd>3</dd></div>
+    <div><dt>softwares no dia a dia</dt><dd>5</dd></div>
+    <div><dt>formatura prevista</dt><dd>2028</dd></div>
+  </dl>
+
   <div class="body">
     <div class="main">
       <section class="sec summary">
         <h2 class="sec-h"><i>01</i>Resumo</h2>
-        <p class="lead">Estudante de Arquitetura e Urbanismo, trabalho com projetos desde 2022. Passei por um escritório de interiores e hoje sou analista de projetos na Flexibase.</p>
+        <p class="lead">Estudante de Arquitetura e Urbanismo, trabalho com projetos desde 2022. Passei por um escritório de interiores e hoje sou <em>analista de projetos</em> na Flexibase.</p>
         <p>Faço projetos arquitetônicos, executivos e em 3D: modelo ambientes no SketchUp e no Promob, renderizo no V-Ray e no Enscape e desenvolvo o projeto luminotécnico e o detalhamento no AutoCAD. Gosto de colocar em prática o que vejo em sala de aula e de trabalhar em equipe.</p>
       </section>
 
       <section class="sec">
         <h2 class="sec-h"><i>02</i>Experiência</h2>
         <article class="job">
-          <p class="when">jun 2024 — atual<b>Atual</b></p>
+          <div class="when">jun 2024 — hoje<br /><span class="now">Atual</span></div>
           <div>
             <h3>Analista de projetos</h3>
             <p class="org">Flexibase</p>
@@ -138,34 +170,53 @@
     <aside class="side">
       <section class="sec">
         <h2 class="sec-h"><i>03</i>Formação</h2>
-        <div class="item"><b>Arquitetura e Urbanismo</b><span>Graduação · cursando · previsão: 1º sem. de 2028</span></div>
+        <div class="degree"><b>Arquitetura e Urbanismo</b><span>Graduação · cursando · previsão: 1º sem. de <em>2028</em></span></div>
       </section>
 
       <section class="sec">
         <h2 class="sec-h"><i>04</i>Cursos</h2>
-        <div class="item"><b>Revit</b><span>concluído em 2026</span></div>
+        <div class="item"><b>Revit</b><span>concluído em <em>2026</em></span></div>
         <div class="item"><b>Promob</b><span>concluído</span></div>
         <div class="item"><b>SketchUp</b><span>intermediário</span></div>
         <div class="item"><b>Informática</b><span>intermediário</span></div>
       </section>
 
-      <section class="sec tools">
+      <section class="sec">
         <h2 class="sec-h"><i>05</i>Softwares</h2>
-        <div class="row"><span class="k">2D</span><span class="v">AutoCAD</span></div>
-        <div class="row"><span class="k">3D</span><span class="v">SketchUp · Promob</span></div>
-        <div class="row"><span class="k">Render</span><span class="v">V-Ray · Enscape</span></div>
+        <p class="group">Desenho 2D</p>
+        <div class="tool">
+          <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#E51050" d="M3.8672 1.0527v.0157L0 3.3848v17.914l3.8965-2.332h18.3398V2.3301c0-.702-.5773-1.2774-1.2793-1.2774H3.8672zm7.5058 4.0098h3.3008l2.9844 9.9512h-2.5879l-.5683-2.1895h-2.9844l-.5703 2.1621h-2.416l2.8417-9.9238zm11.8633.0273v14.877H4.172l-2.0684 1.2383v.4648c0 .702.5793 1.2774 1.2813 1.2774H24V5.0898h-.7637zM12.9668 6.6816l-.9941 4.3243h2.0468l-1.0527-4.3243z"/></svg></span>
+          <div><b>AutoCAD</b><span>plantas, luminotécnico, executivo</span></div>
+        </div>
+        <p class="group">Modelagem 3D</p>
+        <div class="tool">
+          <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#005F9E" d="M.968 9.027l7.717 4.428-.006 1.32-4.39-2.518-2.763 1.57 7.148 4.12.005 1.27-7.658-4.405c.02.516.488 2.106 1.383 3.337.91 1.247 1.946 1.776 1.946 1.776L11.428 24V11.849L.975 5.846zm22.064-3.8L15.22.723S13.982 0 12.008 0C9.952 0 8.76.746 8.76.746l-7.236 4.14 11.009 6.328V24l7.245-4.136s1.295-.715 2.279-2.414c.867-1.496.975-2.943.975-2.943zM11.251 7.308s1.615-.298 2.98.49l2.171 1.25s.003 1.097.003 2.736c0 1.313-1.112 2.674-1.112 2.674l.002-4.816zm6.402 10.562l-2.358 1.353v-1.269l1.835-1.05c1.748-1.26 2.037-3.117 2.037-3.761l-.007-5.705-5.006-2.881s-.76-.499-2.129-.499c-1.367 0-2.113.461-2.113.461L8.154 5.53l-1.11-.641L9.473 3.5s.95-.527 2.544-.527c1.462 0 2.6.571 2.6.571L20.27 6.81l-.007 6.226c.04.957-.406 3.296-2.61 4.835z"/></svg></span>
+          <div><b>SketchUp</b><span>ambientes e volumetria</span></div>
+        </div>
+        <div class="tool">
+          <span class="logo"><img class="wide" src="../public/img/logos/promob.webp" alt="" /></span>
+          <div><b>Promob</b><span>móveis planejados e interiores</span></div>
+        </div>
+        <p class="group">Render</p>
+        <div class="tool">
+          <span class="logo"><img src="../public/img/logos/vray.svg" alt="" /></span>
+          <div><b>V-Ray</b><span>imagens realistas</span></div>
+        </div>
+        <div class="tool">
+          <span class="logo"><img src="../public/img/logos/enscape.svg" alt="" /></span>
+          <div><b>Enscape</b><span>tempo real e passeio virtual</span></div>
+        </div>
       </section>
 
       <section class="sec">
         <h2 class="sec-h"><i>06</i>Competências</h2>
-        <ul class="chips"><li>Boa comunicação</li><li>Trabalho em equipe</li><li>Proatividade</li><li>Resiliência</li></ul>
+        <ul class="soft"><li>Boa comunicação</li><li>Trabalho em equipe</li><li>Proatividade</li><li>Resiliência</li></ul>
       </section>
-
     </aside>
   </div>
 
   <footer class="foot">
-    <span>Projetos em 3D para girar, pintar e renderizar no portfólio</span>
+    <span>Veja os projetos em 3D, a stack e a trajetória completa no portfólio</span>
     <a href="https://renata-pires.vercel.app">renata-pires.vercel.app ↗</a>
   </footer>
 </main>

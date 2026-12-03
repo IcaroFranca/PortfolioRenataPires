@@ -47,7 +47,7 @@ Para trocar um texto, uma data ou um contato, mexa em `src/data.js`.
 
 ## Currículo em PDF
 
-O currículo que o site oferece para baixar (`public/curriculo-renata-pires.pdf`) é gerado a partir de `curriculo/curriculo.html`, uma página A4 sem foto, com os links de WhatsApp, e-mail e portfólio clicáveis. Depois de mudar o HTML, gere o PDF de novo (precisa do Chrome ou do Edge instalado):
+O currículo que o site oferece para baixar (`public/curriculo-renata-pires.pdf`) é gerado a partir de `curriculo/curriculo.html`, uma página A4 em fundo branco e sem foto, com uma faixa de números, softwares com logotipo e os links de WhatsApp, e-mail e portfólio clicáveis. Depois de mudar o HTML, gere o PDF de novo (precisa do Chrome ou do Edge instalado):
 
 ```bash
 npm run curriculo
