@@ -121,8 +121,8 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  // zoom só com Ctrl + rolar (ou pinça no celular), para não prender a rolagem da página
-  host.addEventListener('wheel', (e) => { if (!(e.ctrlKey || e.metaKey)) e.stopPropagation(); }, { capture: true });
+  controls.zoomToCursor = true; // como no SketchUp: o zoom vai na direção do cursor
+  controls.zoomSpeed = 1.2;
   controls.minDistance = 0.6;
   controls.maxDistance = 22;
   controls.maxPolarAngle = Math.PI * 0.495;

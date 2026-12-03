@@ -85,7 +85,11 @@ $('#soft').innerHTML = SOFT.map((s) => `
     <div><p class="soft-name">${esc(s.name)}</p><p class="soft-text">${esc(s.back)}</p></div>
   </li>`).join('');
 
-$('#hero-stack').innerHTML = STACK.map((s) => `<li title="${esc(s.name)} · ${esc(s.group)}">${iconBox(s, 22, 'ibox-sm')}<span>${esc(s.name)}</span></li>`).join('');
+// stack na capa: só os ícones; a dica mostra o nome e onde ela usa (tabindex para aparecer também no teclado)
+$('#hero-stack').innerHTML = STACK.map((s) => {
+  const tip = `${s.name} · ${s.tags.join(', ')}`;
+  return `<li tabindex="0" title="${esc(tip)}">${iconBox(s, 26, 'ibox-hero')}<span class="sr">${esc(tip)}</span></li>`;
+}).join('');
 
 // balde de tinta: materiais do 3D, independentes da stack e das habilidades
 // trajetória em escada: do mais antigo (degrau de baixo) ao atual, mais o próximo degrau tracejado
@@ -135,7 +139,7 @@ const sbText = $('#sb-text');
 const vcb = $('#vcb');
 const HINTS = {
   select: 'Selecionar: clique num objeto para ver o que é. Arraste para girar.',
-  orbit: 'Orbitar: arraste para girar a câmera. Ctrl + rolar para zoom.',
+  orbit: 'Orbitar: arraste para girar a câmera. Role o mouse para aproximar ou afastar.',
   pan: 'Deslocar: arraste para mover a vista.',
   paint: 'Balde de tinta: escolha um material na bandeja e clique num objeto.',
 };
@@ -471,5 +475,45 @@ $$('main > section[id]').forEach((s) => io.observe(s));
   document.addEventListener('pointerdown', hide);
   addEventListener('scroll', hide, { passive: true });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+}
+
+/* ============================================================ créditos do site: popup temporário
+   Entra como no programa: a ferramenta Retângulo desenha a borda, a face é preenchida, o texto
+   aparece e o cartão fica selecionado (caixa azul com alças) por um instante. Uma barra conta o
+   tempo até ele sumir sozinho; o mouse em cima pausa. Aparece em todo acesso. */
+{
+  const pop = $('#creditPop');
+  const rect = $('.cp-edge rect', pop);
+  let prevStatus = '';
+  const fit = () => {
+    rect.setAttribute('width', Math.max(0, pop.offsetWidth - 2));
+    rect.setAttribute('height', Math.max(0, pop.offsetHeight - 2));
+  };
+  function hide() {
+    if (pop.hidden || pop.classList.contains('out')) return;
+    pop.classList.add('out');
+    // os filhos também disparam animationend (que sobe até aqui): espera o do próprio cartão
+    const done = (e) => {
+      if (e.target !== pop || e.animationName !== 'cp-out') return;
+      pop.removeEventListener('animationend', done);
+      pop.hidden = true;
+      pop.classList.remove('on', 'out');
+    };
+    pop.addEventListener('animationend', done);
+    if (sbText.textContent.startsWith('Retângulo')) status(prevStatus);
+  }
+  function show() {
+    pop.hidden = false;
+    fit();
+    prevStatus = sbText.textContent;
+    status('Retângulo: desenhando os créditos do site.');
+    void pop.offsetWidth; // aplica o estado inicial antes de começar a animação
+    pop.classList.add('on');
+    setTimeout(() => { if (sbText.textContent.startsWith('Retângulo')) status(prevStatus); }, 1600);
+  }
+  addEventListener('resize', () => { if (!pop.hidden) fit(); });
+  // só fecha quando a barra do tempo acaba (a barra também tem a animação de aparecer)
+  $('.cp-bar', pop).addEventListener('animationend', (e) => { if (e.animationName === 'cp-timer') hide(); });
+  setTimeout(show, 2200);
 }
 
