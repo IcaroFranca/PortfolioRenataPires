@@ -208,7 +208,7 @@ function setMode(m) {
   const rb = $('[data-act="render"]');
   rb.classList.toggle('is-on', r);
   rb.setAttribute('aria-pressed', String(r));
-  status(r ? 'Render: ajuste as luzes no painel. Arraste para girar e o render refaz.' : hint());
+  status(r ? 'Render: ajuste as luzes no painel e arraste para girar o ambiente.' : hint());
 }
 function goScene(name) {
   api?.goScene(name);

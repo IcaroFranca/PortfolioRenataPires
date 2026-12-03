@@ -381,15 +381,29 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
     refreshMaterials();
     applyLights();
     setHover(null);
-    restartProgressive();
+    startProgressive();
   }
 
-  /* ---- refino progressivo do render */
+  /* ---- refino progressivo do render
+     Só na entrada do modo Render. Depois disso, girar, mudar luz ou pintar
+     redesenha direto em resolução cheia, sem borrar. */
   const STEPS = [0.14, 0.22, 0.34, 0.5, 0.7, 0.85, 1];
   let prog = { i: STEPS.length, t: 0 };
-  function restartProgressive() {
-    if (mode !== 'render') return;
+  function startProgressive() {
+    if (mode !== 'render' || REDUCE) return;
     prog = { i: 0, t: 0 };
+    dirty = true;
+  }
+  function finishProgressive() {
+    if (prog.i >= STEPS.length) return;
+    prog.i = STEPS.length;
+    renderer.setPixelRatio(DPR);
+    renderer.setSize(W, H, false);
+    onProgress?.(STEPS.length, STEPS.length);
+  }
+  function restartProgressive() {
+    // interação: termina o refino na hora e redesenha nítido
+    finishProgressive();
     dirty = true;
   }
 
@@ -486,7 +500,7 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
     if (tool === 'select') select(mesh ? mesh.userData.entity : null);
   });
 
-controls.addEventListener('change', () => { dirty = true; if (mode === 'render') prog = { i: 1, t: 0 }; });
+controls.addEventListener('change', () => { if (!tween) finishProgressive(); dirty = true; });
 
   /* ---- tamanho */
   let W = 1, H = 1;
