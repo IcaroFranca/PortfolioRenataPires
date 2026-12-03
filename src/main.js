@@ -42,11 +42,12 @@ $('#stairs').innerHTML = STEPS.map((t, i) => `
       <p class="step-org">${esc(t.org)}</p>
       <ul class="step-items">${t.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     </div>
+    <span class="step-dim" aria-hidden="true"></span>
     <div class="step-block" aria-hidden="true">
       <span class="step-year">${esc(yearOf(t))}</span>
       <span class="step-n">degrau ${i + 1}</span>
     </div>
-  </li>`).join('') + `<li class="climber" aria-hidden="true"><svg viewBox="0 0 24 40" width="22" height="38"><circle cx="12" cy="5" r="4"/><path d="M12 10c-3.5 0-5.5 2.2-5.5 6v8h3v14h5V24h3v-8c0-3.8-2-6-5.5-6z"/></svg></li>`;
+  </li>`).join('');
 $('#formacao').innerHTML = FORMACAO.map((f) => `<li><span>${esc(f.title)}</span><em>${esc(f.note)}</em></li>`).join('');
 
 $('#contact').innerHTML = CONTACT.map((c) => {
@@ -128,46 +129,84 @@ function hint() {
 function status(text) { sbText.textContent = text; }
 
 /* ============================================================ escada da trajetória */
-// a escada sobe conforme a página rola
+// A escada só começa a se formar quando ela inteira está na tela: primeiro o piso é traçado,
+// depois cada degrau é puxado para cima (como o Empurrar/Puxar), com a altura contando ao lado.
 {
   const stairs = $('#stairs');
+  const wrap = stairs.parentElement;
   const steps = $$('.step', stairs);
-  const climber = $('.climber', stairs);
   const n = steps.length;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let last = -1;
-  let raf = 0;
-  function update() {
-    raf = 0;
-    const r = stairs.getBoundingClientRect();
-    const vh = innerHeight;
-    const p = still ? 1 : Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.65)));
-    const t = p * n;
-    let top = -1;
-    steps.forEach((el, i) => {
-      const g = Math.min(1, Math.max(0, t - i));
-      el.style.setProperty('--g', g.toFixed(3));
-      el.classList.toggle('is-up', g > 0.85);
-      if (g > 0.85 && !el.classList.contains('is-future')) top = i;
-    });
-    // no celular a escada é mais larga que a tela: a vista acompanha a subida
-    const wrap = stairs.parentElement;
-    const extra = wrap.scrollWidth - wrap.clientWidth;
-    if (extra > 0 && !wrap.matches(':hover')) wrap.scrollLeft = extra * Math.min(1, Math.max(0, (t - 1) / (n - 1.5)));
-    if (top >= 0) {
-      const blk = $('.step-block', steps[top]);
-      climber.style.transform = `translate(${steps[top].offsetLeft + steps[top].offsetWidth / 2 - 11}px, ${-blk.offsetHeight}px)`;
-      climber.classList.add('on');
-    } else climber.classList.remove('on');
-    if (top !== last && r.top < vh && r.bottom > 0 && top >= 0) {
-      status(`Empurrar/Puxar · degrau ${top + 1} de ${n - 1}: ${TIMELINE[TIMELINE.length - 1 - top].role}`);
-      last = top;
-    }
+  const RISE_CM = 17.5; // altura de um degrau de verdade
+  const m = (cm) => `${(cm / 100).toFixed(2).replace('.', ',')} m`;
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const role = (i) => STEPS[i].role;
+  let played = false;
+  let wait = 0;
+
+  function finish() {
+    played = true;
+    stairs.style.setProperty('--floor', 1);
+    steps.forEach((el) => { el.style.setProperty('--g', 1); el.classList.add('is-up'); el.classList.remove('is-rising'); });
+    stairs.classList.add('is-built');
   }
-  const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
-  addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask);
-  update();
+
+  function play() {
+    played = true;
+    const FLOOR = 500, DUR = 700, GAP = 480;
+    const t0 = performance.now();
+    function frame(now) {
+      const t = now - t0;
+      stairs.style.setProperty('--floor', clamp(t / FLOOR).toFixed(3));
+      let done = true;
+      steps.forEach((el, i) => {
+        const k = clamp((t - FLOOR - i * GAP) / DUR);
+        const e = 1 - Math.pow(1 - k, 3);
+        el.style.setProperty('--g', e.toFixed(3));
+        const rising = k > 0 && k < 1;
+        el.classList.toggle('is-rising', rising);
+        if (k >= 1) el.classList.add('is-up');
+        if (rising) {
+          const h = m(RISE_CM * (i + 1) * e);
+          $('.step-dim', el).textContent = h;
+          $('#vcb').textContent = h;
+          status(`Empurrar/Puxar · degrau ${i + 1} de ${n}: ${role(i)}`);
+          // no celular a escada é mais larga que a tela: a vista acompanha o degrau que está subindo
+          if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = el.offsetLeft + el.offsetWidth / 2 - wrap.clientWidth / 2;
+        }
+        if (k < 1) done = false;
+      });
+      if (!done) requestAnimationFrame(frame);
+      else {
+        stairs.classList.add('is-built');
+        status(`Escada pronta: ${n - 1} degraus até hoje e o próximo em obra.`);
+        $('#vcb').textContent = m(RISE_CM * n);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // a escada inteira (do topo do degrau mais alto até o piso) precisa estar visível
+  function fullyInView() {
+    const r = stairs.getBoundingClientRect();
+    const top = $('.titlebar').offsetHeight;
+    const bottom = innerHeight - $('.statusbar').offsetHeight;
+    if (r.height > bottom - top) return r.top <= top + 24 && r.bottom >= top; // tela baixa demais: começa quando o topo chega
+    return r.top >= top - 2 && r.bottom <= bottom + 2;
+  }
+  function check() {
+    if (played) return;
+    if (fullyInView()) { if (!wait) wait = setTimeout(() => { wait = 0; if (!played && fullyInView()) play(); }, 250); }
+    else if (wait) { clearTimeout(wait); wait = 0; }
+  }
+
+  if (still) finish();
+  else {
+    stairs.style.setProperty('--floor', 0);
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', check);
+    check();
+  }
 }
 
 /* ============================================================ modelo 3D */
