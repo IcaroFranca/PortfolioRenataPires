@@ -76,44 +76,38 @@ function skillIcon(s, size = 40) {
   if (i.line) return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[i.line]}</svg>`;
   return `<span class="ico-mono" aria-hidden="true">${esc(i.mono || s.name[0])}</span>`;
 }
-const tileClass = (s) => `ico-tile${s.icon?.line ? ' is-line' : ''}${s.icon?.mono ? ' is-mono' : ''}`;
-const tileStyle = (s) => (s.icon?.color ? ` style="--brand:${s.icon.color}"` : '');
+const STACK = SWATCHES.filter((s) => s.group);
+const SOFT = SWATCHES.filter((s) => !s.group);
+const iconBox = (s, size, cls = '') => `<span class="ibox${s.icon?.line ? ' is-line' : ''}${s.icon?.img && s.icon?.wide ? ' is-wide' : ''} ${cls}"${s.icon?.color ? ` style="--brand:${s.icon.color}"` : ''}>${skillIcon(s, size)}</span>`;
 
-// habilidades: grade com ícones + materiais no balde do 3D
-$('#swatches').innerHTML = SWATCHES.map((s, i) => `
-  <li role="option" aria-selected="${i === 0}" data-id="${s.id}" tabindex="${i === 0 ? 0 : -1}" class="swatch">
-    <span class="${tileClass(s)}"${tileStyle(s)}>${skillIcon(s)}</span>
-    <span class="sw-name">${esc(s.name)}</span>
-    <span class="sw-mat">${esc(s.kind)}</span>
+// stack agrupada por etapa (como a stack de um dev)
+const groups = [...new Set(STACK.map((s) => s.group))];
+$('#stack').innerHTML = groups.map((g) => `
+  <section class="stack-group" aria-label="${esc(g)}">
+    <p class="stack-g">${esc(g)}</p>
+    <ul class="stack-list">
+      ${STACK.filter((s) => s.group === g).map((s) => `
+      <li class="ext">
+        ${iconBox(s, 30)}
+        <div class="ext-body">
+          <p class="ext-name">${esc(s.name)}</p>
+          <p class="ext-text">${esc(s.back)}</p>
+        </div>
+        <ul class="ext-tags">${s.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      </li>`).join('')}
+    </ul>
+  </section>`).join('');
+
+$('#soft').innerHTML = SOFT.map((s) => `
+  <li class="soft-card">
+    ${iconBox(s, 26)}
+    <div><p class="soft-name">${esc(s.name)}</p><p class="soft-text">${esc(s.back)}</p></div>
   </li>`).join('');
+
+$('#hero-stack').innerHTML = STACK.map((s) => `<li title="${esc(s.name)} · ${esc(s.group)}">${iconBox(s, 22, 'ibox-sm')}<span>${esc(s.name)}</span></li>`).join('');
+
 $('#mini-swatches').innerHTML = SWATCHES.map((s) => `
   <li><button type="button" class="mini" data-id="${s.id}" title="${esc(s.material)} · ${esc(s.name)}" aria-pressed="false"><span class="chip f-${s.id}" aria-hidden="true"></span><span class="sr">${esc(s.material)} (${esc(s.name)})</span></button></li>`).join('');
-
-function showMaterial(id) {
-  const s = SWATCHES.find((x) => x.id === id);
-  $$('#swatches .swatch').forEach((el) => {
-    const on = el.dataset.id === id;
-    el.setAttribute('aria-selected', String(on));
-    el.tabIndex = on ? 0 : -1;
-  });
-  $('#mat-detail').innerHTML = `
-    <span class="${tileClass(s)} ico-big"${tileStyle(s)}>${skillIcon(s, 72)}</span>
-    <p class="md-k">${esc(s.kind)}</p>
-    <h3>${esc(s.name)}</h3>
-    <p>${esc(s.back)}</p>
-    <p class="md-mat"><span class="chip f-${s.id}" aria-hidden="true"></span>No modelo 3D vira <b>${esc(s.material.toLowerCase())}</b></p>
-    <button class="btn btn-primary" type="button" data-paint="${s.id}">Pintar a sala com ${esc(s.material.toLowerCase())} ↑</button>`;
-}
-showMaterial(SWATCHES[0].id);
-$('#swatches').addEventListener('click', (e) => { const li = e.target.closest('.swatch'); if (li) showMaterial(li.dataset.id); });
-$('#swatches').addEventListener('keydown', (e) => {
-  const items = $$('#swatches .swatch');
-  const i = items.indexOf(document.activeElement);
-  if (i < 0) return;
-  const cols = getComputedStyle($('#swatches')).gridTemplateColumns.split(' ').length;
-  const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
-  if (step) { e.preventDefault(); const n = items[Math.max(0, Math.min(items.length - 1, i + step))]; showMaterial(n.dataset.id); n.focus(); }
-});
 
 /* ============================================================ painéis recolhíveis */
 $$('[data-panel] .panel-h button').forEach((b) => b.addEventListener('click', () => {
@@ -253,12 +247,6 @@ $$('.style-card').forEach((b) => b.addEventListener('click', () => setMode(b.dat
 $('.scenetabs').addEventListener('click', (e) => { const b = e.target.closest('[data-scene]'); if (b) goScene(b.dataset.scene); });
 $('#mini-swatches').addEventListener('click', (e) => { const b = e.target.closest('.mini'); if (b) setPaint(b.dataset.id); });
 $('#clear-paint').addEventListener('click', () => { api?.clearPaint(); status('Pintura removida. O modelo voltou ao original.'); });
-$('#mat-detail').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-paint]');
-  if (!b) return;
-  setPaint(b.dataset.paint);
-  $('#modelo').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-});
 
 // atalhos de teclado, como no programa
 addEventListener('keydown', (e) => {

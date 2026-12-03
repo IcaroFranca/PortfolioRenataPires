@@ -27,7 +27,7 @@
       <a href="#atuacao">Atuação</a>
       <a href="#modelo">Modelo 3D</a>
       <a href="#trajetoria">Trajetória</a>
-      <a href="#materiais">Habilidades</a>
+      <a href="#materiais">Stack</a>
       <a href="#contato">Contato</a>
     </nav>
   </header>
@@ -47,6 +47,10 @@
               <a class="btn btn-primary" href="#contato">Entrar em contato</a>
               <a class="btn" href="#modelo">Abrir o modelo 3D</a>
             </div>
+            <div class="wl-stack">
+              <span class="wl-stack-k">Stack</span>
+              <ul class="wl-stack-list" id="hero-stack" aria-label="Softwares que uso"></ul>
+            </div>
           </div>
           <figure class="wl-photo">
             <div class="sel-box">
@@ -62,7 +66,7 @@
             <li><a href="#sobre"><span class="rc-thumb rc-sobre" aria-hidden="true"></span><b>sobre-mim.skp</b><small>Quem eu sou</small></a></li>
             <li><a href="#atuacao"><span class="rc-thumb rc-atuacao" aria-hidden="true"></span><b>o-que-eu-faco.skp</b><small>3D, luz e executivo</small></a></li>
             <li><a href="#modelo"><span class="rc-thumb rc-modelo" aria-hidden="true"></span><b>sala-de-estar.skp</b><small>Modelo 3D para girar</small></a></li>
-            <li><a href="#materiais"><span class="rc-thumb rc-mat" aria-hidden="true"></span><b>habilidades.skp</b><small>Softwares que mais uso</small></a></li>
+            <li><a href="#materiais"><span class="rc-thumb rc-mat" aria-hidden="true"></span><b>stack.skp</b><small>Softwares que mais uso</small></a></li>
           </ul>
         </nav>
       </div>
@@ -205,16 +209,16 @@
       </div>
     </section>
 
-    <!-- ===================================================== habilidades -->
+    <!-- ===================================================== habilidades (stack) -->
     <section id="materiais" class="dlg">
-      <header class="dlg-h"><span class="dlg-ico" aria-hidden="true">◐</span>Materiais <span class="dlg-path">› No modelo</span></header>
-      <div class="dlg-b mat">
-        <div>
-          <h2 class="dlg-title">Habilidades</h2>
-          <p class="dlg-intro">Os softwares que mais uso, do desenho ao render, e o jeito como eu trabalho. Cada habilidade também é um material: escolha uma e pinte a sala do modelo 3D.</p>
-          <ul class="swatches" id="swatches" role="listbox" aria-label="Habilidades"></ul>
-        </div>
-        <aside class="mat-detail" id="mat-detail" aria-live="polite"></aside>
+      <header class="dlg-h"><span class="dlg-ico" aria-hidden="true">⧉</span>Gerenciador de extensões <span class="dlg-path">› Instaladas</span></header>
+      <div class="dlg-b">
+        <h2 class="dlg-title">Stack</h2>
+        <p class="dlg-intro">Como a stack de um dev: as ferramentas que eu uso em cada etapa do projeto, do desenho ao render, da mais usada para a menos usada.</p>
+        <div class="stack" id="stack"></div>
+
+        <h3 class="sub-title">Como eu trabalho</h3>
+        <ul class="soft" id="soft"></ul>
       </div>
     </section>
 
