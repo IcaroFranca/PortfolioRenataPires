@@ -92,7 +92,8 @@ p { margin: 0; }
 
 /* =========================================================== modelo 3D (janela) */
 .app-intro { padding-bottom: 32px; }
-.dlg-app .app { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.dlg-app .app { grid-column: 2; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }  /* na coluna do conteúdo, para a etiqueta da seção continuar fixa ao lado */
+@media (max-width: 900px) { .dlg-app .app { grid-column: 1; } }
 .app {
   height: min(760px, calc(100svh - var(--tb-h) - var(--sb-h) - 48px));
   min-height: 520px;
