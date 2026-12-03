@@ -87,7 +87,7 @@ $('#hero-stack').innerHTML = STACK.map((s) => `<li title="${esc(s.name)} · ${es
 const STEPS = [...TIMELINE].reverse().concat({ ...NEXT_STEP, future: true });
 // cursos de cada degrau, com o ícone resolvido (software da stack ou ícone próprio)
 const coursesOf = (t) => FORMACAO.filter((f) => f.step === t.role).map((f) => ({ ...f, icon: f.icon || SKILLS.find((k) => k.id === f.skill)?.icon }));
-const yearOf = (t) => (t.period.match(/\d{4}/) || [t.future ? 'próximo' : ''])[0];
+const yearOf = (t) => (t.future ? 'próximo' : (t.period.match(/\d{4}/) || [''])[0]);
 $('#stairs').style.setProperty('--n', STEPS.length);
 $('#stairs').innerHTML = STEPS.map((t, i) => `
   <li class="step${t.current ? ' is-current' : ''}${t.future ? ' is-future' : ''}" style="--i:${i}">
