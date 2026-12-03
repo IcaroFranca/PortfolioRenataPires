@@ -480,6 +480,28 @@ p { margin: 0; }
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
 }
 
+/* =========================================================== tela cheia do 3D */
+.tool-full .i-close { display: none; }
+.tool-full.is-on .i-open { display: none; }
+.tool-full.is-on .i-close { display: block; }
+.sep-push { margin-top: auto; height: 0; }
+.app.is-max {
+  position: fixed; inset: 0; z-index: 90;
+  height: 100dvh; min-height: 0;
+  background: var(--ui);
+  border-top: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.app:fullscreen { height: 100vh; width: 100vw; }
+.app::backdrop { background: var(--ui); }
+html.app-max { overflow: hidden; }
+@media (max-width: 760px) {
+  .sep-push { margin: 6px 4px; margin-left: auto; width: 0; }
+  .app.is-max { display: flex; flex-direction: column; }
+  .app.is-max .viewport { flex: 1; height: auto; min-height: 0; }
+  .app.is-max .tray { max-height: 32dvh; overflow-y: auto; flex: none; }
+}
+
 /* =========================================================== cursores */
 html { cursor: var(--cur-arrow); }
 a, button, label, summary, select, [role="option"], [role="tab"], input[type="checkbox"], input[type="range"],

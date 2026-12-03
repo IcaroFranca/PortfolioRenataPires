@@ -243,11 +243,51 @@ $('.toolbar').addEventListener('click', (e) => {
   if (act === 'zoom-out') api?.zoom(1.25);
   if (act === 'extents') goScene('ambiente');
   if (act === 'render') setMode(api?.mode === 'render' ? 'sketch' : 'render');
+  if (act === 'full') toggleFull();
 });
 $$('.style-card').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.style)));
 $('.scenetabs').addEventListener('click', (e) => { const b = e.target.closest('[data-scene]'); if (b) goScene(b.dataset.scene); });
 $('#mini-swatches').addEventListener('click', (e) => { const b = e.target.closest('.mini'); if (b) setPaint(b.dataset.id); });
 $('#clear-paint').addEventListener('click', () => { api?.clearPaint(); status('Pintura removida. O modelo voltou ao original.'); });
+
+/* ---- tela cheia
+   Usa a tela cheia do navegador; onde ela não existe para elementos (iPhone), o app
+   ocupa a janela inteira por CSS. */
+const appEl = $('#modelo .app');
+const fullBtn = $('[data-act="full"]');
+const canNativeFull = !!(appEl.requestFullscreen || appEl.webkitRequestFullscreen);
+function isFull() { return appEl.classList.contains('is-max'); }
+function syncFull(on) {
+  appEl.classList.toggle('is-max', on);
+  document.documentElement.classList.toggle('app-max', on);
+  fullBtn.classList.toggle('is-on', on);
+  fullBtn.setAttribute('aria-pressed', String(on));
+  fullBtn.title = on ? 'Sair da tela cheia (F ou Esc)' : 'Tela cheia (F)';
+  $('span', fullBtn).textContent = on ? 'Sair da tela cheia' : 'Tela cheia';
+  if (on) status('Tela cheia: aperte Esc ou F para sair.');
+}
+async function toggleFull(force) {
+  const on = force ?? !isFull();
+  if (canNativeFull) {
+    try {
+      if (on && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        const req = appEl.requestFullscreen ? appEl.requestFullscreen({ navigationUI: 'hide' }) : appEl.webkitRequestFullscreen();
+        // alguns navegadores (ou páginas dentro de outra) ignoram o pedido sem avisar
+        await Promise.race([Promise.resolve(req), new Promise((r) => setTimeout(r, 400))]);
+        if (document.fullscreenElement || document.webkitFullscreenElement) return; // o fullscreenchange sincroniza
+      }
+      if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+        return;
+      }
+    } catch { /* sem permissão: cai no modo por CSS */ }
+  }
+  syncFull(on);
+  if (on) appEl.scrollIntoView({ block: 'start' });
+}
+const onFsChange = () => syncFull(!!(document.fullscreenElement || document.webkitFullscreenElement));
+document.addEventListener('fullscreenchange', onFsChange);
+document.addEventListener('webkitfullscreenchange', onFsChange);
 
 // atalhos de teclado, como no programa
 addEventListener('keydown', (e) => {
@@ -259,6 +299,8 @@ addEventListener('keydown', (e) => {
   else if (k === 'b') setTool('paint');
   else if (k === 'z' && e.shiftKey) goScene('ambiente');
   else if (k === 'r') setMode(api?.mode === 'render' ? 'sketch' : 'render');
+  else if (k === 'f') toggleFull();
+  else if (e.key === 'Escape' && appEl.classList.contains('is-max')) toggleFull(false);
 });
 
 // some a dica do viewport depois da primeira interação
