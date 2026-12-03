@@ -6,8 +6,8 @@ export const AREAS = [
     id: 'promob',
     n: '01',
     title: 'Projetos 3D',
-    tool: 'Promob · SketchUp',
-    text: 'Modelo o ambiente inteiro em 3D, com móveis, acabamentos e cores, para o cliente ver o espaço pronto antes da obra começar.',
+    tool: 'SketchUp · Promob · V-Ray · Enscape',
+    text: 'Modelo o ambiente inteiro em 3D, com móveis, acabamentos e cores, e faço o render para o cliente ver o espaço pronto antes da obra começar.',
     icon: 'cube',
   },
   {
@@ -22,7 +22,7 @@ export const AREAS = [
     id: 'exec',
     n: '03',
     title: 'Projetos executivos',
-    tool: 'AutoCAD · Revit',
+    tool: 'AutoCAD',
     text: 'Detalho o projeto com vistas, cotas e especificações para a marcenaria e a obra executarem do jeito que foi desenhado.',
     icon: 'ruler',
   },
@@ -66,12 +66,13 @@ export const FORMACAO = [
 ];
 
 // Cada habilidade é uma amostra de material.
+// Softwares na ordem em que a Renata disse que mais usa.
 export const SWATCHES = [
-  { name: 'Promob', material: 'Carvalho natural', kind: 'Projeto 3D', finish: 'wood', back: 'Modelagem de ambientes e móveis planejados.' },
-  { name: 'AutoCAD', material: 'Latão escovado', kind: 'Luminotécnico e executivo', finish: 'brass', back: 'Planta de iluminação, cotas e detalhamento.' },
-  { name: 'SketchUp', material: 'Linho cru', kind: 'Modelagem 3D', finish: 'linen', back: 'Estudos de volume e ambientes. Nível intermediário.' },
-  { name: 'Revit', material: 'Concreto aparente', kind: 'Projeto arquitetônico', finish: 'concrete', back: 'Projeto arquitetônico em BIM.' },
-  { name: 'Detalhamento', material: 'Mármore branco', kind: 'Projeto executivo', finish: 'marble', back: 'Vistas e especificações para a execução.' },
+  { name: 'AutoCAD', material: 'Latão escovado', kind: '2D', finish: 'brass', back: 'Plantas, projeto luminotécnico, cotas e detalhamento executivo.' },
+  { name: 'SketchUp', material: 'Linho cru', kind: '3D', finish: 'linen', back: 'Modelagem dos ambientes e estudos de volume.' },
+  { name: 'Promob', material: 'Carvalho natural', kind: '3D', finish: 'wood', back: 'Ambientes e móveis planejados em 3D.' },
+  { name: 'V-Ray', material: 'Mármore branco', kind: 'Render', finish: 'marble', back: 'Imagens realistas do projeto, com luz e materiais.' },
+  { name: 'Enscape', material: 'Vidro canelado', kind: 'Render', finish: 'reeded', back: 'Render e passeio pelo ambiente em tempo real.' },
   { name: 'Comunicação', material: 'Terracota', kind: 'Pessoas', finish: 'terracotta', back: 'Boa comunicação e trabalho em equipe.' },
   { name: 'Proatividade', material: 'Verde sálvia', kind: 'Pessoas', finish: 'sage', back: 'Proativa e resiliente na rotina de projeto.' },
 ];

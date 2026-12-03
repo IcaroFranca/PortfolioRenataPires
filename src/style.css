@@ -284,12 +284,10 @@ body.lit .switch-key { transform: scaleY(-1); }
     repeating-linear-gradient(90deg, rgb(120 100 80 / .13) 0 1px, transparent 1px 3px),
     #e6dccb;
 }
-.f-concrete {
+.f-reeded {
   background:
-    radial-gradient(circle at 20% 30%, rgb(0 0 0 / .08) 0 2px, transparent 3px) 0 0 / 23px 19px,
-    radial-gradient(circle at 70% 60%, rgb(255 255 255 / .12) 0 2px, transparent 3px) 0 0 / 31px 27px,
-    radial-gradient(circle at 12% 15%, rgb(0 0 0 / .1) 0 9px, transparent 10px) 0 0 / 120% 120%,
-    linear-gradient(160deg, #a8a29b, #8f8982);
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .55) 0 2px, rgb(255 255 255 / .12) 6px, rgb(90 110 105 / .18) 11px, rgb(255 255 255 / .55) 14px),
+    linear-gradient(170deg, #d9e2dc, #b9c8c1);
 }
 .f-marble {
   background:

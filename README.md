@@ -9,7 +9,7 @@ O site é um ambiente de interiores. A capa é um cômodo no escuro: o cursor (o
 - **Sobre** é o memorial.
 - **O que eu faço** mostra as três frentes: 3D, luminotécnico e executivo.
 - **Trajetória** é o cronograma, do mais recente ao mais antigo.
-- **Habilidades** é uma paleta de materiais: cada ferramenta é uma amostra (carvalho, latão, linho, concreto, mármore…) que vira para mostrar o detalhe. As texturas são feitas só com CSS.
+- **Habilidades** é uma paleta de materiais: cada ferramenta é uma amostra (AutoCAD é latão, SketchUp é linho, Promob é carvalho, V-Ray é mármore, Enscape é vidro canelado) que vira para mostrar o detalhe. As texturas são feitas só com CSS.
 - **Contato** fica num arco, como a moldura da foto.
 
 As cores vêm do próprio currículo dela (marrom, pêssego e creme).
