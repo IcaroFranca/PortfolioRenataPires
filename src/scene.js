@@ -494,7 +494,7 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
       ent.traverse((o) => { if (o.isMesh && !o.userData.noPaint) { o.userData.paint = paint; list.push(o); } });
       refreshMaterials(list);
       restartProgressive();
-      onPaint?.({ name: ent.userData.name, material: paint.material, software: paint.name });
+      onPaint?.({ name: ent.userData.name, material: paint.name });
       return;
     }
     if (tool === 'select') select(mesh ? mesh.userData.entity : null);

@@ -2,7 +2,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/manrope';
 import './style.css';
 import { inject } from '@vercel/analytics';
-import { AREAS, TIMELINE, FORMACAO, SWATCHES, CONTACT, TRAITS } from './data.js';
+import { AREAS, TIMELINE, FORMACAO, SKILLS, MATERIALS, CONTACT, TRAITS } from './data.js';
 
 inject();
 
@@ -76,8 +76,8 @@ function skillIcon(s, size = 40) {
   if (i.line) return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[i.line]}</svg>`;
   return `<span class="ico-mono" aria-hidden="true">${esc(i.mono || s.name[0])}</span>`;
 }
-const STACK = SWATCHES.filter((s) => s.group);
-const SOFT = SWATCHES.filter((s) => !s.group);
+const STACK = SKILLS.filter((s) => s.group);
+const SOFT = SKILLS.filter((s) => !s.group);
 const iconBox = (s, size, cls = '') => `<span class="ibox${s.icon?.line ? ' is-line' : ''}${s.icon?.img && s.icon?.wide ? ' is-wide' : ''} ${cls}"${s.icon?.color ? ` style="--brand:${s.icon.color}"` : ''}>${skillIcon(s, size)}</span>`;
 
 // stack agrupada por etapa (como a stack de um dev)
@@ -106,8 +106,9 @@ $('#soft').innerHTML = SOFT.map((s) => `
 
 $('#hero-stack').innerHTML = STACK.map((s) => `<li title="${esc(s.name)} · ${esc(s.group)}">${iconBox(s, 22, 'ibox-sm')}<span>${esc(s.name)}</span></li>`).join('');
 
-$('#mini-swatches').innerHTML = SWATCHES.map((s) => `
-  <li><button type="button" class="mini" data-id="${s.id}" title="${esc(s.material)} · ${esc(s.name)}" aria-pressed="false"><span class="chip f-${s.id}" aria-hidden="true"></span><span class="sr">${esc(s.material)} (${esc(s.name)})</span></button></li>`).join('');
+// balde de tinta: materiais do 3D, independentes da stack e das habilidades
+$('#mini-swatches').innerHTML = MATERIALS.map((m) => `
+  <li><button type="button" class="mini" data-id="${m.id}" title="${esc(m.name)}" aria-pressed="false"><span class="chip f-${m.id}" aria-hidden="true"></span><span class="sr">${esc(m.name)}</span></button></li>`).join('');
 
 /* ============================================================ painéis recolhíveis */
 $$('[data-panel] .panel-h button').forEach((b) => b.addEventListener('click', () => {
@@ -129,7 +130,7 @@ const HINTS = {
 let tool = 'select';
 let paint = null;
 function hint() {
-  if (tool === 'paint' && paint) return `Balde de tinta · ${paint.material} (${paint.name}): clique num objeto para pintar.`;
+  if (tool === 'paint' && paint) return `Balde de tinta · ${paint.name}: clique num objeto para pintar.`;
   return HINTS[tool];
 }
 function status(text) { sbText.textContent = text; }
@@ -156,7 +157,7 @@ async function boot() {
   api = createScene(viewport, {
     photo: '/img/renata.jpg',
     onHover(info) {
-      if (info) { status(`${info.name}${tool === 'paint' && paint ? ` · clique para pintar com ${paint.material.toLowerCase()}` : ''}`); vcb.textContent = info.dims || '—'; }
+      if (info) { status(`${info.name}${tool === 'paint' && paint ? ` · clique para pintar com ${paint.name.toLowerCase()}` : ''}`); vcb.textContent = info.dims || '—'; }
       else status(hint());
     },
     onSelect(info) {
@@ -164,7 +165,7 @@ async function boot() {
       $('#ent-dims').textContent = info ? info.dims || '—' : '—';
       vcb.textContent = info ? info.dims || '—' : '—';
     },
-    onPaint(info) { status(`${info.name} pintado com ${info.material.toLowerCase()} (${info.software}).`); },
+    onPaint(info) { status(`${info.name} pintado com ${info.material.toLowerCase()}.`); },
     onProgress(i, n) { $('#vfb-pass').textContent = i >= n ? 'pronto' : `passe ${i}/${n}`; $('.noise').style.opacity = String(Math.max(0, 0.55 * (1 - i / n))); viewport.classList.toggle('rendering', i < n); },
   });
 
@@ -212,7 +213,7 @@ function setTool(t) {
   status(hint());
 }
 function setPaint(id) {
-  paint = SWATCHES.find((s) => s.id === id) || null;
+  paint = MATERIALS.find((m) => m.id === id) || null;
   $$('.mini').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   api?.setPaint(paint);
   setTool('paint');
