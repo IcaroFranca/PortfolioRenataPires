@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Renata Pires — Interiores e Projetos 3D</title>
+  <meta name="description" content="Renata Pires, estudante de Arquitetura e Urbanismo e analista de projetos em Aparecida de Goiânia. Projetos 3D no Promob, luminotécnico no AutoCAD e projetos executivos." />
+  <meta name="theme-color" content="#1d1714" />
+  <meta property="og:title" content="Renata Pires — Interiores e Projetos 3D" />
+  <meta property="og:description" content="Projetos 3D, luminotécnico e executivos. Acenda a luz e conheça o trabalho." />
+  <meta property="og:image" content="/img/renata.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip" href="#sobre">Pular para o conteúdo</a>
+
+  <header class="top">
+    <a href="#inicio" class="brand" aria-label="Início">
+      <svg viewBox="0 0 36 44" width="26" height="32" aria-hidden="true"><path d="M2 43V18a16 16 0 0 1 32 0v25" fill="none" stroke="currentColor" stroke-width="2"/><text x="18" y="33" text-anchor="middle" font-size="13" font-family="Fraunces Variable, serif" fill="currentColor">RP</text></svg>
+      <span>Renata Pires</span>
+    </a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#sobre">Sobre</a>
+      <a href="#atuacao">Atuação</a>
+      <a href="#trajetoria">Trajetória</a>
+      <a href="#materiais">Habilidades</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================================================ CENA (hero) -->
+    <section id="inicio" class="cena" aria-label="Apresentação">
+      <div class="room" id="room">
+        <div class="room-wall" aria-hidden="true"></div>
+        <figure class="arch">
+          <img src="/img/renata.jpg" alt="Renata Pires sentada numa poltrona, sorrindo, num ambiente com papel de parede floral" width="288" height="512" fetchpriority="high" />
+        </figure>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+
+        <div class="cena-text">
+          <p class="eyebrow">Interiores · Projetos 3D · Luminotécnico</p>
+          <h1 class="name">Renata<br /><em>Pires</em></h1>
+          <p class="cena-sub">Estudante de Arquitetura e Urbanismo e analista de projetos. Desenho ambientes em 3D, planejo a iluminação e detalho o projeto para a obra.</p>
+          <p class="cena-loc">Aparecida de Goiânia — GO</p>
+        </div>
+
+        <div class="panel" role="group" aria-label="Iluminação da cena">
+          <button class="switch" id="switch" type="button" aria-pressed="false">
+            <span class="switch-plate" aria-hidden="true"><span class="switch-key"></span></span>
+            <span class="switch-label">Acender a luz</span>
+          </button>
+          <label class="dimmer">
+            <span class="dimmer-top"><span>Temperatura de cor</span><output id="kelvin-out">3000 K</output></span>
+            <input type="range" id="kelvin" min="2700" max="4000" step="100" value="3000" />
+            <span class="dimmer-scale" aria-hidden="true"><span>quente</span><span>neutra</span></span>
+          </label>
+        </div>
+        <p class="hint" aria-hidden="true">Mova o cursor para iluminar a cena</p>
+      </div>
+    </section>
+
+    <!-- ================================================ SOBRE -->
+    <section id="sobre" class="sec sobre">
+      <header class="sec-head">
+        <p class="tag"><span>01</span>Memorial</p>
+        <h2>Sobre mim</h2>
+      </header>
+      <div class="sobre-grid">
+        <p class="lead">Sou estudante de Arquitetura e Urbanismo e trabalho com projetos desde 2022. Passei por um escritório de interiores e hoje sou analista de projetos na Flexibase.</p>
+        <div class="sobre-body">
+          <p>No dia a dia faço projetos arquitetônicos, executivos e em 3D. No escritório de interiores aprendi a modelar ambientes no Promob, a fazer o projeto luminotécnico no AutoCAD e a detalhar cada peça para a execução.</p>
+          <p>Gosto de colocar em prática o que vejo em sala de aula e de trabalhar em equipe. Quero crescer junto com a equipe e com a empresa onde estou.</p>
+          <ul class="traits" aria-label="Qualidades">
+            <li>Boa comunicação</li>
+            <li>Trabalho em equipe</li>
+            <li>Proativa</li>
+            <li>Resiliência</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================ ATUAÇÃO -->
+    <section id="atuacao" class="sec atuacao">
+      <header class="sec-head">
+        <p class="tag"><span>02</span>Ambientes</p>
+        <h2>O que eu faço</h2>
+        <p class="sec-intro">Três frentes do mesmo projeto: ver o ambiente pronto antes da obra, pensar a luz e entregar o desenho que a obra precisa.</p>
+      </header>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- ================================================ TRAJETÓRIA -->
+    <section id="trajetoria" class="sec trajetoria">
+      <header class="sec-head">
+        <p class="tag"><span>03</span>Cronograma</p>
+        <h2>Trajetória</h2>
+      </header>
+      <ol class="timeline" id="timeline"></ol>
+      <div class="formacao">
+        <h3>Formação e cursos</h3>
+        <ul id="formacao"></ul>
+      </div>
+    </section>
+
+    <!-- ================================================ MATERIAIS -->
+    <section id="materiais" class="sec materiais">
+      <header class="sec-head">
+        <p class="tag"><span>04</span>Paleta de materiais</p>
+        <h2>Habilidades</h2>
+        <p class="sec-intro">Como numa prancha de interiores, cada ferramenta é uma amostra. Passe o mouse ou toque para virar a amostra.</p>
+      </header>
+      <ul class="swatches" id="swatches"></ul>
+    </section>
+
+    <!-- ================================================ CONTATO -->
+    <section id="contato" class="sec contato">
+      <div class="contato-card">
+        <p class="tag"><span>05</span>Contato</p>
+        <h2>Vamos conversar sobre o seu ambiente</h2>
+        <ul class="contato-list" id="contato-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Renata Pires · Aparecida de Goiânia — GO</p>
+    <p>Desenvolvido por <a href="https://github.com/IcaroFranca" target="_blank" rel="noopener">Icaro França <span aria-hidden="true">↗</span></a></p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
