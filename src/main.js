@@ -62,12 +62,28 @@ $('#contact').innerHTML = CONTACT.map((c) => {
   return `<li><span class="ck">${esc(c.k)}</span>${v}</li>`;
 }).join('');
 
-// materiais: grade grande + mini no balde
+// ícones das habilidades
+const LINE_ICONS = {
+  chat: '<path d="M4 4h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3.5V14H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M18 8h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3.5-3H12a2 2 0 0 1-2-2"/><path d="M6 8h6M6 10.5h4"/>',
+  team: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><path d="M15.5 4.9a3 3 0 0 1 0 6"/><path d="M17.5 14.4c2 .8 3.5 2.9 3.5 5.6"/>',
+  bolt: '<path d="M13.5 2 4.5 13.5H11L10 22l9-11.5h-6.5z"/>',
+  sprout: '<path d="M12 21v-8.5"/><path d="M12 12.5C12 8 15 5 20.5 5c0 5.3-3.4 7.5-8.5 7.5z"/><path d="M12 15c0-3.4-2.7-6-7.5-6 0 4.4 2.7 6 7.5 6z"/><path d="M7 21h10"/>',
+};
+function skillIcon(s, size = 40) {
+  const i = s.icon || {};
+  if (i.brand) return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path fill="${i.color}" d="${i.brand}"/></svg>`;
+  if (i.line) return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[i.line]}</svg>`;
+  return `<span class="ico-mono" aria-hidden="true">${esc(i.mono || s.name[0])}</span>`;
+}
+const tileClass = (s) => `ico-tile${s.icon?.line ? ' is-line' : ''}${s.icon?.mono ? ' is-mono' : ''}`;
+const tileStyle = (s) => (s.icon?.brand ? ` style="--brand:${s.icon.color}"` : '');
+
+// habilidades: grade com ícones + materiais no balde do 3D
 $('#swatches').innerHTML = SWATCHES.map((s, i) => `
   <li role="option" aria-selected="${i === 0}" data-id="${s.id}" tabindex="${i === 0 ? 0 : -1}" class="swatch">
-    <span class="chip f-${s.id}" aria-hidden="true"></span>
+    <span class="${tileClass(s)}"${tileStyle(s)}>${skillIcon(s)}</span>
     <span class="sw-name">${esc(s.name)}</span>
-    <span class="sw-mat">${esc(s.material)}</span>
+    <span class="sw-mat">${esc(s.kind)}</span>
   </li>`).join('');
 $('#mini-swatches').innerHTML = SWATCHES.map((s) => `
   <li><button type="button" class="mini" data-id="${s.id}" title="${esc(s.material)} · ${esc(s.name)}" aria-pressed="false"><span class="chip f-${s.id}" aria-hidden="true"></span><span class="sr">${esc(s.material)} (${esc(s.name)})</span></button></li>`).join('');
@@ -80,11 +96,11 @@ function showMaterial(id) {
     el.tabIndex = on ? 0 : -1;
   });
   $('#mat-detail').innerHTML = `
-    <span class="chip chip-big f-${s.id}" aria-hidden="true"></span>
+    <span class="${tileClass(s)} ico-big"${tileStyle(s)}>${skillIcon(s, 72)}</span>
     <p class="md-k">${esc(s.kind)}</p>
     <h3>${esc(s.name)}</h3>
-    <p class="md-mat">${esc(s.material)}</p>
     <p>${esc(s.back)}</p>
+    <p class="md-mat"><span class="chip f-${s.id}" aria-hidden="true"></span>No modelo 3D vira <b>${esc(s.material.toLowerCase())}</b></p>
     <button class="btn btn-primary" type="button" data-paint="${s.id}">Pintar a sala com ${esc(s.material.toLowerCase())} ↑</button>`;
 }
 showMaterial(SWATCHES[0].id);

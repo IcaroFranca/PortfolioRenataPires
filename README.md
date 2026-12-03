@@ -13,7 +13,8 @@ O site tem cara de programa de modelagem, inspirado no SketchUp, com um modo de 
 - **Ferramentas**: Selecionar (mostra nome e medidas do objeto), Orbitar, Deslocar, Balde de tinta, Aproximar, Afastar e Zoom extensões. Atalhos: Espaço, O, H, B, Shift+Z e R.
 - **Cenas**: Ambiente, Retrato, Planta e Estar, com a câmera animada entre elas.
 - **Render**: troca o estilo de modelagem (faces claras, arestas pretas, céu e chão) por materiais, sombras e luz quente, com refino progressivo em passes só ao entrar no modo; depois, girar, pintar e mexer nas luzes redesenha direto em resolução cheia. O painel de **Luzes** liga e desliga cada ponto (pendente, luminária de piso, destaque no quadro) e ajusta temperatura de cor (2700–4000 K) e intensidade, como num projeto luminotécnico. Dá para salvar a imagem em PNG.
-- **Habilidades são materiais**: cada software é um acabamento (AutoCAD é latão, SketchUp é linho, Promob é carvalho, V-Ray é mármore, Enscape é vidro canelado). O mesmo material vira tinta no balde para pintar a sala.
+- **Habilidades com ícones**: os softwares aparecem com o logotipo (AutoCAD e SketchUp vêm do [Simple Icons](https://simpleicons.org); Promob, V-Ray e Enscape estão com a inicial até termos o logotipo oficial) e as habilidades de pessoas com ícones de traço (comunicação, trabalho em equipe, proatividade e resiliência). Cada uma também é um material que vira tinta no balde para pintar a sala.
+- **Cursores no padrão do app**: seta de seleção, seta com entidade azul nos clicáveis e, no 3D, cursores de orbitar e deslocar.
 - As seções são janelas do programa: **Informações da entidade** (sobre), **Componentes** (o que ela faz), **Modelo 3D**, **Estrutura** (trajetória em árvore, que abre e fecha), **Materiais** (habilidades) e **Exportar** (contato).
 - Rolar a página com o mouse sobre o 3D continua rolando a página; o zoom é com Ctrl + rolar ou com pinça no celular.
 
