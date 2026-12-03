@@ -65,7 +65,7 @@ export const TIMELINE = [
 
 // Degrau tracejado no topo da escada: o que vem depois.
 export const NEXT_STEP = {
-  period: 'em andamento',
+  period: 'previsão: 1º semestre de 2028',
   role: 'Arquiteta e urbanista',
   org: 'Graduação em Arquitetura e Urbanismo',
   items: ['O próximo degrau'],
