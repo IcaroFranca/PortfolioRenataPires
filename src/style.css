@@ -515,15 +515,23 @@ main { counter-reset: sec; }
 .f-sage { background: radial-gradient(circle at 60% 40%, rgb(255 255 255 / .08) 0 1px, transparent 2px) 0 0 / 7px 7px, linear-gradient(160deg, #a3ad94, #87927a); }
 
 /* contato */
-.contato { display: grid; gap: 32px; }
-.contato .dlg-title { max-width: 14ch; }
-.contact { max-width: 620px; }
+.contato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
+.contato .dlg-title { max-width: 13ch; }
+.btn-wa { margin-top: 28px; gap: 10px; min-height: 48px; padding: 0 22px; font-size: 15px; background: #1fa855; border-color: #1fa855; color: #fff; }
+.btn-wa:hover { background: #178a45; border-color: #178a45; }
 .contact { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.contact li { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 18px 0; align-items: baseline; border-bottom: 1px solid var(--line); }
-.ck { font-size: 12px; color: var(--ink-3); }
-.contact a { text-decoration: none; font-weight: 700; font-size: 17px; overflow-wrap: break-word; min-width: 0; color: var(--ink); }
-.contact a:hover { color: var(--sel); }
-@media (max-width: 560px) { .contact li { grid-template-columns: 1fr; gap: 2px; } }
+.contact li { border-bottom: 1px solid var(--line); }
+.ct-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 18px 8px 18px 0; text-decoration: none; color: var(--ink); }
+.ct-txt { display: grid; gap: 2px; min-width: 0; }
+.ck { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.cv { font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; overflow-wrap: anywhere; }
+.ct-go { font-size: 20px; color: var(--ink-3); transition: transform .2s var(--ease), color .2s; }
+a.ct-row:hover .cv { color: var(--sel); }
+a.ct-row:hover .ct-go { color: var(--sel); transform: translate(3px, -3px); }
+a.ct-row:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
+@media (max-width: 900px) { .contato { grid-template-columns: 1fr; align-items: start; } }
+
 
 .credits { margin: 32px 0 24px; padding: 0 var(--gutter); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
 .credits a { color: var(--ink); }

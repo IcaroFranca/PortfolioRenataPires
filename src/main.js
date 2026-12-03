@@ -31,10 +31,6 @@ $('#components').innerHTML = AREAS.map((a) => `
   </article>`).join('');
 
 
-$('#contact').innerHTML = CONTACT.map((c) => {
-  const v = c.href ? `<a href="${esc(c.href)}">${esc(c.v)}<span aria-hidden="true"> ↗</span></a>` : `<span>${esc(c.v)}</span>`;
-  return `<li><span class="ck">${esc(c.k)}</span>${v}</li>`;
-}).join('');
 
 // ícones das habilidades
 const LINE_ICONS = {
@@ -43,6 +39,8 @@ const LINE_ICONS = {
   bolt: '<path d="M13.5 2 4.5 13.5H11L10 22l9-11.5h-6.5z"/>',
   monitor: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
   cap: '<path d="M2 9.5 12 4.5l10 5-10 5z"/><path d="M6 11.5v4.5c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5"/><path d="M22 9.5v5.5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+  pin: '<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
   sprout: '<path d="M12 21v-8.5"/><path d="M12 12.5C12 8 15 5 20.5 5c0 5.3-3.4 7.5-8.5 7.5z"/><path d="M12 15c0-3.4-2.7-6-7.5-6 0 4.4 2.7 6 7.5 6z"/><path d="M7 21h10"/>',
 };
 function skillIcon(s, size = 40) {
@@ -105,6 +103,16 @@ $('#stairs').innerHTML = STEPS.map((t, i) => `
       <span class="step-badges">${coursesOf(t).map((c) => `<span title="${esc(c.title)} · ${esc(c.note)}">${iconBox(c, 18, 'ibox-sm')}</span>`).join('')}</span>
     </div>
   </li>`).join('');
+
+// contato: linhas grandes e clicáveis, com ícone
+$('#contact').innerHTML = CONTACT.map((c) => {
+  const inner = `${iconBox(c, 22)}<span class="ct-txt"><span class="ck">${esc(c.k)}</span><span class="cv">${esc(c.v)}</span></span>`;
+  if (!c.href) return `<li><div class="ct-row">${inner}</div></li>`;
+  const ext = c.external ? ' target="_blank" rel="noopener"' : '';
+  return `<li><a class="ct-row" href="${esc(c.href)}"${ext}>${inner}<span class="ct-go" aria-hidden="true">↗</span></a></li>`;
+}).join('');
+const wa = CONTACT.find((c) => c.k === 'WhatsApp');
+if (wa) $('#cta-wa').href = wa.href;
 
 $('#mini-swatches').innerHTML = MATERIALS.map((m) => `
   <li><button type="button" class="mini" data-id="${m.id}" title="${esc(m.name)}" aria-pressed="false"><span class="chip f-${m.id}" aria-hidden="true"></span><span class="sr">${esc(m.name)}</span></button></li>`).join('');
