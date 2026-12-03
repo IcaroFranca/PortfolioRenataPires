@@ -22,7 +22,7 @@ export const AREAS = [
     id: 'luz',
     title: 'Projeto luminotécnico',
     tool: 'AutoCAD',
-    text: 'Distribuo pontos de luz, escolho o tipo de luminária e penso a temperatura de cor de cada ambiente para a luz ajudar no uso do espaço.',
+    text: 'Distribuo os pontos de luz, escolho o tipo de luminária e defino a temperatura de cor de cada ambiente.',
     icon: 'bulb',
   },
   {
