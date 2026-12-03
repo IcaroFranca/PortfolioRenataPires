@@ -342,7 +342,8 @@ function syncFull(on) {
   document.documentElement.classList.toggle('app-max', on);
   fullBtn.classList.toggle('is-on', on);
   fullBtn.setAttribute('aria-pressed', String(on));
-  fullBtn.title = on ? 'Sair da tela cheia (F ou Esc)' : 'Tela cheia (F)';
+  fullBtn.dataset.tip = on ? 'Sair da tela cheia (F ou Esc)' : 'Tela cheia (F)';
+  fullBtn.removeAttribute('title');
   $('span', fullBtn).textContent = on ? 'Sair da tela cheia' : 'Tela cheia';
   if (on) status('Tela cheia: aperte Esc ou F para sair.');
 }
@@ -396,3 +397,66 @@ const io = new IntersectionObserver((entries) => {
   }
 }, { rootMargin: '-45% 0px -50% 0px' });
 $$('main > section[id]').forEach((s) => io.observe(s));
+
+/* ============================================================ dicas (tooltips) no padrão do app
+   Troca a dica nativa do navegador (atributo title) por uma no estilo do site.
+   O title vira data-tip na primeira vez que o mouse passa, então a dica nativa não aparece junto.
+   Atalho entre parênteses no fim ("Orbitar (O)") vira uma tecla desenhada. */
+{
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.id = 'tip';
+  document.body.append(tip);
+  let owner = null;
+
+  const take = (el) => {
+    if (el.hasAttribute('title')) { el.dataset.tip = el.getAttribute('title'); el.removeAttribute('title'); }
+    return el.dataset.tip;
+  };
+  function render(text) {
+    const m = text.match(/^(.*?)\s*\(([^()]{1,24})\)$/);
+    if (!m) { tip.textContent = text; return; }
+    tip.innerHTML = `${esc(m[1])} ${m[2].split(/\s+ou\s+/).map((k) => `<kbd>${esc(k)}</kbd>`).join('<span class="tip-or">ou</span>')}`;
+  }
+  function show(el) {
+    const text = take(el);
+    if (!text) return;
+    owner = el;
+    render(text);
+    tip.classList.remove('is-right', 'is-below');
+    tip.style.left = '0px'; tip.style.top = '0px';
+    tip.classList.add('on');
+    const r = el.getBoundingClientRect();
+    const t = tip.getBoundingClientRect();
+    const vertBar = el.closest('.toolbar') && getComputedStyle(el.closest('.toolbar')).flexDirection === 'column';
+    let x, y;
+    if (vertBar) {
+      x = r.right + 10; y = r.top + r.height / 2 - t.height / 2;
+      tip.classList.add('is-right');
+    } else {
+      x = r.left + r.width / 2 - t.width / 2;
+      y = r.top - t.height - 10;
+      if (y < $('.titlebar').offsetHeight + 4) { y = r.bottom + 10; tip.classList.add('is-below'); }
+      x = Math.max(8, Math.min(innerWidth - t.width - 8, x));
+      tip.style.setProperty('--ax', `${r.left + r.width / 2 - x}px`);
+    }
+    tip.style.left = `${Math.round(x)}px`;
+    tip.style.top = `${Math.round(y)}px`;
+    el.setAttribute('aria-describedby', 'tip');
+  }
+  function hide() {
+    if (owner) owner.removeAttribute('aria-describedby');
+    owner = null;
+    tip.classList.remove('on');
+  }
+  const target = (e) => e.target.closest?.('[title], [data-tip]');
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const el = target(e); if (el && el !== owner) show(el); });
+  document.addEventListener('pointerout', (e) => { if (owner && !owner.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', (e) => { const el = target(e); if (el && el.matches(':focus-visible')) show(el); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('pointerdown', hide);
+  addEventListener('scroll', hide, { passive: true });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+}
+
