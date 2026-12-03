@@ -75,7 +75,7 @@ p { margin: 0; }
   position: sticky; top: 0; z-index: 40;
   height: var(--tb-h);
   display: flex; align-items: center; gap: 22px;
-  padding: 0 14px 0 max(14px, env(safe-area-inset-left));
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
   background: var(--ui-2);
   border-bottom: 1px solid var(--line);
 }
@@ -94,8 +94,7 @@ p { margin: 0; }
 
 /* =========================================================== modelo 3D (janela) */
 .app-intro { padding-bottom: 32px; }
-.dlg-app .app { grid-column: 2; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }  /* na coluna do conteúdo, para a etiqueta da seção continuar fixa ao lado */
-@media (max-width: 900px) { .dlg-app .app { grid-column: 1; } }
+.dlg-app .app { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .app {
   height: min(760px, calc(100svh - var(--tb-h) - var(--sb-h) - 48px));
   min-height: 520px;
@@ -273,7 +272,7 @@ p { margin: 0; }
 .wl-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
 .wl-cta .btn { min-height: 44px; padding: 0 18px; font-size: 14px; }
 
-.wl-photo { margin: 0; justify-self: center; width: min(300px, 100%); }
+.wl-photo { margin: 0; justify-self: end; width: min(300px, 100%); }
 .sel-box { position: relative; padding: 10px; border: 1.5px solid var(--sel); }
 .sel-box img { width: 100%; max-height: calc(100svh - 360px); min-height: 300px; aspect-ratio: 9 / 13.5; object-fit: cover; object-position: 50% 30%; }
 .grip { position: absolute; width: 9px; height: 9px; background: #fff; border: 1.5px solid var(--sel); }
@@ -314,35 +313,28 @@ p { margin: 0; }
 
 /* =========================================================== seções
    Sem caixas: cada seção é uma faixa aberta, separada por uma linha fina.
-   À esquerda fica a etiqueta do programa (número, ícone, nome da janela), parada no topo da seção. */
+   O conteúdo usa a coluna inteira (1240px, como no site do Lucas); a etiqueta do programa
+   (número, ícone, nome da janela) fica numa linha só, em cima do título. */
 main { counter-reset: sec; }
 .dlg {
   counter-increment: sec;
   margin: 0;
   padding: clamp(72px, 9vw, 120px) var(--gutter);
   border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: clamp(24px, 4vw, 56px);
 }
 .dlg-h {
-  align-self: start; padding-top: 10px;
-  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; row-gap: 2px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 18px;
   font-size: 13px; font-weight: 700; color: var(--ink);
 }
-.dlg-h::before { content: counter(sec, decimal-leading-zero); grid-column: 1 / -1; font-family: var(--serif); font-weight: 400; font-size: 15px; color: var(--terra); margin-bottom: 8px; }
+.dlg-h::before { content: counter(sec, decimal-leading-zero); font-family: var(--serif); font-weight: 400; font-size: 15px; color: var(--terra); margin-right: 6px; }
 .dlg-ico { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 4px; border: 1px solid var(--ink); color: var(--ink); font-size: 10px; font-weight: 700; }
-.dlg-path { grid-column: 2; color: var(--ink-3); font-weight: 400; font-size: 12.5px; }
+.dlg-path { color: var(--ink-3); font-weight: 400; font-size: 12.5px; }
 .dlg-b { padding: 0; min-width: 0; }
 .dlg-title { font-family: var(--serif); font-size: clamp(38px, 5.4vw, 68px); letter-spacing: -0.02em; line-height: 1.02; font-variation-settings: 'opsz' 144, 'SOFT' 50; }
 .dlg-intro { color: var(--ink-2); margin-top: 14px; max-width: 60ch; font-size: 17px; }
-/* na capa o rótulo do programa fica em cima, numa linha só */
-.wl-win > .dlg-h { position: static; display: flex; gap: 8px; }
+/* na capa não tem número */
 .wl-win > .dlg-h::before { content: none; }
-.wl-win > .dlg-h .dlg-path { grid-column: auto; }
-@media (max-width: 900px) {
-  .dlg { grid-template-columns: 1fr; row-gap: 20px; }
-  .dlg-h { position: static; display: flex; gap: 8px; flex-wrap: wrap; }
-  .dlg-h::before { margin: 0 6px 0 0; }
-}
 
 /* sobre */
 .sobre-text { max-width: 820px; }
