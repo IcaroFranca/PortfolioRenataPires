@@ -353,7 +353,7 @@ main { counter-reset: sec; }
 .photo-escada img { object-position: 55% 30%; }
 @media (max-width: 760px) {
   .traj-head { grid-template-columns: 1fr; }
-  .photo-escada img { aspect-ratio: 4 / 3; object-position: 55% 28%; }
+  .photo-escada img { aspect-ratio: 4 / 3; object-position: 50% 60%; }
 }
 
 /* trajetória em escada
@@ -523,14 +523,14 @@ main { counter-reset: sec; }
 .f-sage { background: radial-gradient(circle at 60% 40%, rgb(255 255 255 / .08) 0 1px, transparent 2px) 0 0 / 7px 7px, linear-gradient(160deg, #a3ad94, #87927a); }
 
 /* contato */
-.contato { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); align-items: end; }
+.contato { display: grid; grid-template-columns: minmax(0, .55fr) minmax(0, .95fr) minmax(0, 1.2fr); gap: clamp(32px, 4vw, 64px); align-items: end; }
 .contato .dlg-title { max-width: 13ch; }
 .contact { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .contact li { border-bottom: 1px solid var(--line); }
 .ct-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 20px 8px 20px 0; text-decoration: none; color: var(--ink); }
 .ct-txt { display: grid; gap: 2px; min-width: 0; }
 .ck { font-size: 13px; color: var(--ink-3); }
-.cv { font-size: clamp(17px, 1.6vw, 20px); font-weight: 600; overflow-wrap: anywhere; }
+.cv { font-size: clamp(15px, 1.35vw, 19px); font-weight: 600; white-space: nowrap; }
 .ct-go { font-size: 20px; color: var(--ink-3); transition: transform .2s var(--ease), color .2s; }
 a.ct-row:hover .cv { color: var(--sel); }
 a.ct-row:hover .ct-go { color: var(--sel); transform: translate(3px, -3px); }
@@ -544,6 +544,11 @@ div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
 @media (max-width: 900px) {
   .contato { grid-template-columns: 1fr; align-items: start; }
   .photo-contato { width: min(280px, 70%); }
+}
+@media (max-width: 560px) {
+  .ct-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; }
+  .ct-row .ibox { width: 44px; height: 44px; }
+  .cv { font-size: min(15px, 4vw); }
 }
 
 
