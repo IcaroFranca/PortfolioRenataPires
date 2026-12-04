@@ -299,7 +299,6 @@ main { counter-reset: sec; }
   counter-increment: sec;
   margin: 0;
   padding: clamp(72px, 9vw, 120px) var(--gutter);
-  border-top: 1px solid var(--line);
 }
 .dlg-h {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
