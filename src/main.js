@@ -155,83 +155,115 @@ function hint() {
 function status(text) { sbText.textContent = text; }
 
 /* ============================================================ escada da trajetória */
-// A escada só começa a se formar quando ela inteira está na tela: primeiro o piso é traçado,
-// depois cada degrau é puxado para cima (como o Empurrar/Puxar), com a altura contando ao lado.
+// A escada é desenhada conforme a página rola, como a ferramenta Linha: primeiro o piso,
+// depois o contorno de cada degrau (parede, piso de cima, parede). Com o contorno fechado,
+// a face recebe a hachura e o texto entra. Rolando para cima, o desenho volta.
 {
   const stairs = $('#stairs');
   const wrap = stairs.parentElement;
+  // trilho: a escada fica parada na tela enquanto a rolagem desenha, depois a página segue
+  const track = document.createElement('div');
+  track.className = 'stairs-track';
+  wrap.before(track);
+  track.append(wrap, Object.assign(document.createElement('div'), { className: 'stairs-run' }));
   const steps = $$('.step', stairs);
+  const blocks = steps.map((el) => $('.step-block', el));
   const n = steps.length;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const RISE_CM = 17.5; // altura de um degrau de verdade
   const m = (cm) => `${(cm / 100).toFixed(2).replace('.', ',')} m`;
   const clamp = (v) => Math.min(1, Math.max(0, v));
   const role = (i) => STEPS[i].role;
-  let played = false;
-  let wait = 0;
+  const FLOOR = 0.12;          // parte do trajeto que traça o piso
+  const LINE = 0.7;            // dentro de cada degrau: até aqui é o contorno, depois a face
+  const span = (1 - FLOOR) / n;
 
-  function finish() {
-    played = true;
-    stairs.style.setProperty('--floor', 1);
-    steps.forEach((el) => { el.style.setProperty('--g', 1); el.classList.add('is-up'); el.classList.remove('is-rising'); });
-    stairs.classList.add('is-built');
+  // contornos em SVG, um por degrau, medidos dos blocos
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'stairs-draw');
+  svg.setAttribute('aria-hidden', 'true');
+  const paths = steps.map(() => svg.appendChild(document.createElementNS(NS, 'path')));
+  stairs.appendChild(svg);
+  let lens = [];
+  function measure() {
+    const o = stairs.getBoundingClientRect();
+    lens = blocks.map((b, i) => {
+      const r = b.getBoundingClientRect();
+      const x0 = r.left - o.left + 0.75, x1 = r.right - o.left - 0.75;
+      const y0 = r.top - o.top + 0.75, yb = r.bottom - o.top;
+      paths[i].setAttribute('d', `M${x0} ${yb}V${y0}H${x1}V${yb}`);
+      const len = 2 * (yb - y0) + (x1 - x0);
+      paths[i].style.strokeDasharray = len;
+      return len;
+    });
+    svg.setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
   }
 
-  function play() {
-    played = true;
-    const FLOOR = 500, DUR = 700, GAP = 480;
-    const t0 = performance.now();
-    function frame(now) {
-      const t = now - t0;
-      stairs.style.setProperty('--floor', clamp(t / FLOOR).toFixed(3));
-      let done = true;
-      steps.forEach((el, i) => {
-        const k = clamp((t - FLOOR - i * GAP) / DUR);
-        const e = 1 - Math.pow(1 - k, 3);
-        el.style.setProperty('--g', e.toFixed(3));
-        const rising = k > 0 && k < 1;
-        el.classList.toggle('is-rising', rising);
-        if (k >= 1) el.classList.add('is-up');
-        if (rising) {
-          const h = m(RISE_CM * (i + 1) * e);
-          $('.step-dim', el).textContent = h;
-          $('#vcb').textContent = h;
-          status(`Empurrar/Puxar · degrau ${i + 1} de ${n}: ${role(i)}`);
-          // no celular a escada é mais larga que a tela: a vista acompanha o degrau que está subindo
-          if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = el.offsetLeft + el.offsetWidth / 2 - wrap.clientWidth / 2;
-        }
-        if (k < 1) done = false;
-      });
-      if (!done) requestAnimationFrame(frame);
-      else {
-        stairs.classList.add('is-built');
-        status(`Escada pronta: ${n - 1} degraus até hoje e o próximo em obra.`);
-        $('#vcb').textContent = m(RISE_CM * n);
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  // a escada inteira (do topo do degrau mais alto até o piso) precisa estar visível
-  function fullyInView() {
-    const r = stairs.getBoundingClientRect();
+  // a escada para centralizada entre a barra de título e a de status
+  let stick = 0;
+  function pin() {
     const top = $('.titlebar').offsetHeight;
     const bottom = innerHeight - $('.statusbar').offsetHeight;
-    if (r.height > bottom - top) return r.top <= top + 24 && r.bottom >= top; // tela baixa demais: começa quando o topo chega
-    return r.top >= top - 2 && r.bottom <= bottom + 2;
+    stick = Math.max(top + 16, top + (bottom - top - wrap.offsetHeight) / 2);
+    wrap.style.top = `${stick}px`;
   }
-  function check() {
-    if (played) return;
-    if (fullyInView()) { if (!wait) wait = setTimeout(() => { wait = 0; if (!played && fullyInView()) play(); }, 250); }
-    else if (wait) { clearTimeout(wait); wait = 0; }
+  // 0 quando o piso começa a entrar na tela; 1 quando acaba o trecho em que a escada fica parada
+  function progress() {
+    const t = track.getBoundingClientRect();
+    const lead = innerHeight * 0.3;
+    const run = t.height - wrap.offsetHeight;
+    return clamp((stick + lead - t.top) / Math.max(1, run + lead));
   }
 
-  if (still) finish();
-  else {
-    stairs.style.setProperty('--floor', 0);
-    addEventListener('scroll', check, { passive: true });
-    addEventListener('resize', check);
-    check();
+  let last = -1;
+  function draw(p) {
+    if (p === last) return;
+    last = p;
+    stairs.style.setProperty('--floor', clamp(p / FLOOR).toFixed(3));
+    let active = -1;
+    steps.forEach((el, i) => {
+      const k = clamp((p - FLOOR - i * span) / span);
+      const line = clamp(k / LINE);
+      const face = clamp((k - LINE) / (1 - LINE));
+      paths[i].style.strokeDashoffset = (lens[i] || 0) * (1 - line);
+      paths[i].style.opacity = k > 0 && k < 1 ? 1 : 0;
+      el.style.setProperty('--g', face.toFixed(3));
+      el.classList.toggle('is-drawn', k >= 1);
+      el.classList.toggle('is-up', face > 0.5);
+      el.classList.toggle('is-rising', k > 0 && k < 1);
+      if (k > 0 && k < 1) {
+        active = i;
+        $('.step-dim', el).textContent = m(RISE_CM * (i + 1) * Math.min(1, line * 2.2));
+      }
+    });
+    if (active >= 0) {
+      const el = steps[active];
+      $('#vcb').textContent = $('.step-dim', el).textContent;
+      status(`Linha · degrau ${active + 1} de ${n}: ${role(active)}`);
+      // no celular a escada é mais larga que a tela: a vista acompanha o degrau que está sendo desenhado
+      if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = el.offsetLeft + el.offsetWidth / 2 - wrap.clientWidth / 2;
+    } else if (p >= 1) {
+      status(`Escada pronta: ${n - 1} degraus até hoje e o próximo em obra.`);
+      $('#vcb').textContent = m(RISE_CM * n);
+    }
+    stairs.classList.toggle('is-built', p >= 1);
+  }
+
+  if (still) {
+    stairs.style.setProperty('--floor', 1);
+    steps.forEach((el) => { el.style.setProperty('--g', 1); el.classList.add('is-up', 'is-drawn'); });
+  } else {
+    let raf = 0;
+    const tick = () => { raf = 0; draw(progress()); };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    track.classList.add('is-on');
+    pin();
+    measure();
+    draw(progress());
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', () => { pin(); measure(); last = -1; queue(); });
+    document.fonts?.ready.then(() => { pin(); measure(); last = -1; queue(); });
   }
 }
 

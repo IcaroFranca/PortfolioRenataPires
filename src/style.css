@@ -343,8 +343,8 @@ main { counter-reset: sec; }
 @media (max-width: 900px) { .components { grid-template-columns: 1fr; } }
 
 /* trajetória em escada
-   Vista em elevação, como um corte de escada: cada degrau sobe (Empurrar/Puxar) conforme a página rola.
-   --g vai de 0 a 1 (JS), --i é a posição do degrau, --n o total. */
+   Vista em elevação, como um corte de escada: cada degrau é desenhado (ferramenta Linha) conforme a página rola.
+   --g é a face do degrau, de 0 a 1 (JS), --i é a posição do degrau, --n o total. */
 .stairs-wrap { margin-top: 36px; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
 .stairs {
   --base: 64px; --rise: 58px;
@@ -362,7 +362,7 @@ main { counter-reset: sec; }
 .step { --g: 0; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; position: relative; }
 .step-block {
   position: relative;
-  height: calc((var(--base) + var(--i) * var(--rise)) * var(--g));
+  height: calc(var(--base) + var(--i) * var(--rise));
   background:
     repeating-linear-gradient(135deg, transparent 0 9px, rgb(122 93 76 / .10) 9px 10px),  /* hachura de corte */
     #fbf7f2;
@@ -371,8 +371,7 @@ main { counter-reset: sec; }
   overflow: hidden;
   display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
   padding: 8px 12px;
-  opacity: clamp(0, calc(var(--g) * 30), 1);   /* degrau que ainda não subiu não aparece */
-  will-change: height;
+  opacity: var(--g);                 /* a face aparece depois do contorno desenhado */
 }
 .step:first-child .step-block { margin-left: 0; }
 /* bocel: a linha mais grossa no topo do degrau */
@@ -407,15 +406,21 @@ main { counter-reset: sec; }
 /* cota do Empurrar/Puxar: aparece em cima do degrau enquanto ele sobe */
 .step-dim {
   position: absolute; left: 6px; z-index: 3; pointer-events: none;
-  bottom: calc((var(--base) + var(--i) * var(--rise)) * var(--g) + 8px);
+  bottom: calc(var(--base) + var(--i) * var(--rise) + 8px);
   font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
   padding: 2px 8px; border-radius: 4px; background: var(--sel); color: #fff;
   opacity: 0; transition: opacity .2s;
 }
 .step-dim::after { content: ''; position: absolute; left: 10px; top: 100%; border: 4px solid transparent; border-top-color: var(--sel); }
 .step.is-rising .step-dim { opacity: 1; }
-.step.is-rising .step-block { border-color: var(--sel); }
-.step.is-rising .step-block::before { background: var(--sel); }
+/* enquanto o degrau não fecha, quem mostra o contorno é o traço em SVG */
+.stairs .step:not(.is-drawn) .step-block { border-color: transparent; }
+/* trilho: a escada fica parada (sticky) enquanto a rolagem desenha os degraus */
+.stairs-run { display: none; }
+.stairs-track.is-on .stairs-wrap { position: sticky; }
+.stairs-track.is-on .stairs-run { display: block; height: 90svh; }
+.stairs-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+.stairs-draw path { fill: none; stroke: var(--sel); stroke-width: 1.5; stroke-linejoin: miter; }
 
 /* cursos de cada fase: ícones no degrau e uma linha no texto */
 .step-badges { position: absolute; top: 12px; right: 10px; display: flex; gap: 4px; opacity: calc(var(--g) * 1.4 - .4); }
