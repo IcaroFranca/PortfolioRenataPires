@@ -102,7 +102,7 @@ $('#stairs').style.setProperty('--n', STEPS.length);
 $('#stairs').innerHTML = STEPS.map((t, i) => `
   <li class="step${t.current ? ' is-current' : ''}${t.future ? ' is-future' : ''}" style="--i:${i}">
     <div class="step-card">
-      <p class="step-period">${esc(t.period)}${t.current ? '<span class="step-now">atual</span>' : ''}</p>
+      <p class="step-period">${esc(t.period)}${t.current ? '<span class="step-now">Atual</span>' : ''}</p>
       <h3>${esc(t.role)}</h3>
       <p class="step-org">${esc(t.org)}</p>
       <ul class="step-items">${t.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -111,7 +111,7 @@ $('#stairs').innerHTML = STEPS.map((t, i) => `
     <span class="step-dim" aria-hidden="true"></span>
     <div class="step-block" aria-hidden="true">
       <span class="step-year">${esc(yearOf(t))}</span>
-      <span class="step-n">degrau ${i + 1}</span>
+      <span class="step-n">Degrau ${i + 1}</span>
       <span class="step-badges">${coursesOf(t).map((c) => `<span title="${esc(c.title)} · ${esc(c.note)}">${iconBox(c, 18, 'ibox-sm')}</span>`).join('')}</span>
     </div>
   </li>`).join('');
