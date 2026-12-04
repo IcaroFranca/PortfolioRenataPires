@@ -660,7 +660,6 @@ html.app-max { overflow: hidden; }
   opacity: 0; transform: scale(.985);
 }
 .cp-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--ink); opacity: 0; }
-.cp-ico { width: 16px; height: 16px; display: grid; place-items: center; border-radius: 4px; border: 1px solid var(--ink); font-size: 9px; }
 .cp-path { font-weight: 400; color: var(--ink-3); }
 .cp-t { margin: 0; font-size: 14px; color: var(--ink-2); opacity: 0; transform: translateY(4px); }
 .cp-t a { font-family: var(--serif); font-size: 18px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); transition: color .15s, border-color .15s; }
