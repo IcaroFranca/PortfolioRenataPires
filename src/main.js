@@ -254,13 +254,23 @@ function status(text) { sbText.textContent = text; }
     stairs.style.setProperty('--floor', 1);
     steps.forEach((el) => { el.style.setProperty('--g', 1); el.classList.add('is-up', 'is-drawn'); });
   } else {
+    // o desenho persegue a rolagem com folga: cada quadro anda uma fração do que falta,
+    // então os trancos da rodinha viram um traço contínuo
     let raf = 0;
-    const tick = () => { raf = 0; draw(progress()); };
+    let shown = 0;
+    const tick = () => {
+      const target = progress();
+      shown += (target - shown) * 0.08;
+      if (Math.abs(target - shown) < 0.0005) shown = target;
+      draw(Math.round(shown * 10000) / 10000);
+      raf = shown === target ? 0 : requestAnimationFrame(tick);
+    };
     const queue = () => { if (!raf) raf = requestAnimationFrame(tick); };
     track.classList.add('is-on');
     pin();
     measure();
-    draw(progress());
+    shown = progress();
+    draw(shown);
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', () => { pin(); measure(); last = -1; queue(); });
     document.fonts?.ready.then(() => { pin(); measure(); last = -1; queue(); });
