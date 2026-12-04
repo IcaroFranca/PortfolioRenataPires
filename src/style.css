@@ -676,7 +676,7 @@ html.app-max { overflow: hidden; }
 .credit-pop.on .cp-h { animation: cp-show .3s .85s forwards; }
 .credit-pop.on .cp-t { animation: cp-show .35s .95s forwards; }
 .credit-pop.on .cp-grip { animation: cp-grip 1.3s 1s both; }
-.credit-pop.on .cp-bar { animation: cp-show .2s 1.3s forwards, cp-timer 9s 1.4s linear forwards; }
+.credit-pop.on .cp-bar { animation: cp-show .2s 1.3s forwards, cp-timer 27s 1.4s linear forwards; }
 .credit-pop:hover .cp-bar, .credit-pop:focus-within .cp-bar { animation-play-state: running, paused; }
 .credit-pop.out { animation: cp-out .35s cubic-bezier(.5, 0, .75, 0) forwards; }
 
