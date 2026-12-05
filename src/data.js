@@ -127,7 +127,7 @@ export const SKILLS = [
   },
   {
     id: 'revit', name: 'Revit', group: 'Modelagem BIM', tags: ['BIM', 'Projeto integrado'], kind: 'Software · BIM',
-    back: 'Projeto em BIM: planta, modelo 3D e documentação num programa só',
+    back: 'Planta, modelo 3D e documentação do projeto reunidos num programa só, em BIM',
     icon: REVIT,
   },
   {
