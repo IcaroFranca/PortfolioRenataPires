@@ -594,7 +594,7 @@ main { counter-reset: sec; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-line svg { stroke-width: 1.15; }
 /* placas: o Promob mantém a placa clara (o logo é texto); Claude e Codex ganham placa na cor da marca com o ícone branco */
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-tile { border-radius: 12px; }
-:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-soft { background: color-mix(in srgb, var(--brand) 8%, #fff); }
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-soft { background: color-mix(in srgb, var(--brand) 15%, #fff); }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-soft img { width: 82%; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid { background: var(--brand); }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid svg { width: 56%; height: 56%; }
@@ -605,7 +605,7 @@ main { counter-reset: sec; }
 :is(.comp-tools, .step-course, .step-badges) .ibox.ibox { background: none; border: 0; box-shadow: none; }
 :is(.comp-tools, .step-course, .step-badges) .ibox.ibox:not(.is-tile) { width: auto; height: auto; border-radius: 0; }
 :is(.comp-tools, .step-course, .step-badges) .ibox img { border-radius: 3px; }
-:is(.comp-tools, .step-course, .step-badges) .ibox.is-soft { background: color-mix(in srgb, var(--brand) 8%, #fff); }
+:is(.comp-tools, .step-course, .step-badges) .ibox.is-soft { background: color-mix(in srgb, var(--brand) 15%, #fff); }
 :is(.comp-tools, .step-course, .step-badges) .ibox.is-solid { background: var(--brand); }
 :is(.comp-tools, .step-course, .step-badges) .ibox.is-solid svg path { fill: #fff; }
 /* na Trajetória e em O que eu faço, todos os ícones do mesmo tamanho das placas do Claude e do Codex: o ícone
