@@ -447,8 +447,15 @@ main { counter-reset: sec; }
 .stairs-wrap { padding-bottom: 4px; }
 
 @media (max-width: 860px) {
-  .stairs { min-width: 760px; }
+  .stairs { min-width: calc(var(--n) * 230px); }
   .stairs-wrap { margin-left: -8px; margin-right: -8px; padding: 0 8px 8px; scroll-snap-type: x proximity; }
+}
+/* celular: cada degrau quase da largura da tela, a vista acompanha um degrau por vez */
+@media (max-width: 560px) {
+  .stairs { --rise: 44px; min-width: calc(var(--n) * 76vw); }
+  .step-card { margin: 0 14px 14px 6px; }
+  .step-card h3 { font-size: 21px; }
+  .step-course { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .step-card { transition: none; }
