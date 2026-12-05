@@ -57,7 +57,6 @@ $('#components').innerHTML = AREAS.map((a, i) => `
     <header class="comp-h">
       <span class="comp-thumb">${icon(a.icon)}</span>
       <span class="comp-n">${String(i + 1).padStart(2, '0')}</span>
-      ${a.badge ? `<span class="comp-badge">${esc(a.badge)}</span>` : ''}
     </header>
     <h3>${esc(a.title)}</h3>
     <p class="comp-text">${esc(a.text)}</p>
@@ -158,6 +157,70 @@ function hint() {
   return HINTS[tool];
 }
 function status(text) { sbText.textContent = text; }
+
+/* ============================================================ seleção na página
+   Como no programa: clicar num cartão, foto ou item da página o seleciona. Ele ganha a caixa azul
+   com alças e a etiqueta "Entidade selecionada", e a caixa Medidas mostra o tamanho dele.
+   Só uma entidade fica selecionada por vez; no início é a foto da capa. */
+{
+  const txt = (el, sel) => el.querySelector(sel)?.textContent.trim().replace(/\s+/g, ' ');
+  const ENTITIES = [
+    ['.wl-photo .sel-box', () => 'Renata Pires'],
+    ['.photo', () => 'Foto · Renata Pires'],
+    ['.comp', (el) => txt(el, 'h3')],
+    ['.ext', (el) => txt(el, '.ext-name')],
+    ['.soft-card', (el) => txt(el, '.soft-name')],
+    ['.step-card', (el) => txt(el, 'h3')],
+    ['.stats > div', (el) => txt(el, 'dt')],
+    ['#contact li', (el) => txt(el, '.ck')],
+    ['.dlg-title', (el) => el.textContent.trim()],
+    ['.lead', () => 'Texto · Sobre mim'],
+  ];
+  const SEL = ENTITIES.map(([s]) => s).join(',');
+  const hero = $('.wl-photo');
+  const box = document.createElement('div');
+  box.className = 'page-sel';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<span class="grip g1"></span><span class="grip g2"></span><span class="grip g3"></span><span class="grip g4"></span><span class="ps-tag"><span>Entidade selecionada</span><b></b></span>';
+  document.body.append(box);
+  let current = null;
+  const sizeOf = (el) => { const r = el.getBoundingClientRect(); return `${Math.round(r.width)} × ${Math.round(r.height)} px`; };
+  function place() {
+    if (!current) return;
+    const r = current.getBoundingClientRect();
+    const pad = 8;
+    box.style.transform = `translate(${r.left - pad}px, ${r.top - pad}px)`;
+    box.style.width = `${r.width + pad * 2}px`;
+    box.style.height = `${r.height + pad * 2}px`;
+  }
+  let raf = 0;
+  const queue = () => { if (current && !raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); };
+  const ro = new ResizeObserver(queue);
+  function choose(el, name) {
+    if (current) ro.unobserve(current);
+    const isHero = el.matches('.wl-photo .sel-box');
+    hero.classList.toggle('is-off', !isHero);
+    current = isHero ? null : el;
+    box.classList.toggle('on', !isHero);
+    if (!isHero) {
+      $('b', box).textContent = name;
+      ro.observe(el);
+      place();
+    }
+    vcb.textContent = sizeOf(el);
+    status(`Entidade selecionada: ${name}`);
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#modelo .app, .titlebar, .statusbar, .credit-pop')) return;
+    const el = e.target.closest(SEL);
+    if (!el) return;
+    const [, nameOf] = ENTITIES.find(([s]) => el.matches(s));
+    choose(el, nameOf(el) || 'Entidade');
+  });
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  vcb.textContent = sizeOf($('.wl-photo .sel-box'));
+}
 
 /* ============================================================ escada da trajetória */
 // A escada é desenhada conforme a página rola, como a ferramenta Linha: primeiro o piso,

@@ -39,7 +39,6 @@ export const AREAS = [
     tools: ['claude', 'codex'],
     text: 'Conecto o Claude e o Codex às minhas ferramentas por MCP para automatizar tarefas repetitivas e sobrar mais tempo para o projeto.',
     icon: 'spark',
-    badge: 'Novo',
   },
 ];
 
