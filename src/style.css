@@ -851,3 +851,46 @@ a, button, label, summary, select, [role="option"], [role="tab"], input[type="ch
   cursor: var(--cur-pointer);
 }
 input[type="text"], input[type="email"], textarea { cursor: text; }
+
+/* =========================================================== entrada das seções
+   Sobre, O que eu faço e Contato entram quando chegam na tela, no mesmo vocabulário da escada e da stack:
+   linhas traçadas da esquerda para a direita, fotos reveladas como uma janela que abre, ícones com um pulo
+   e textos subindo. .is-anim é posto pelo JS (só com movimento permitido); .is-on quando a seção aparece. */
+.is-anim [data-rise] { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease) calc(var(--d, 0) * 1ms), transform .6s var(--ease) calc(var(--d, 0) * 1ms); }
+.is-on [data-rise] { opacity: 1; transform: none; }
+/* fotos: a imagem abre de cima para baixo e assenta de leve */
+.is-anim .photo { clip-path: inset(0 0 100% 0); transition: clip-path 1s cubic-bezier(.7, 0, .2, 1) calc(var(--d, 0) * 1ms); }
+.is-anim .photo img { transform: scale(1.08); transition: transform 1.4s var(--ease) calc(var(--d, 0) * 1ms); }
+.is-on .photo { clip-path: inset(0 0 0 0); }
+.is-on .photo img { transform: none; }
+
+/* Sobre: a régua dos números é traçada e as divisórias sobem */
+.stats.is-anim { border-top-color: transparent; position: relative; }
+.stats.is-anim::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease); }
+.stats.is-anim div + div { border-left-color: transparent; position: relative; }
+.stats.is-anim div + div::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: var(--line); transform: scaleY(0); transform-origin: top; transition: transform .5s var(--ease) calc(var(--k) * 150ms + 300ms); }
+.stats.is-anim div > * { opacity: 0; transition: opacity .5s var(--ease) calc(var(--k) * 150ms + 200ms); }
+.stats.is-on::before, .stats.is-on div + div::before { transform: none; }
+.stats.is-on div > * { opacity: 1; }
+
+/* O que eu faço: a linha grossa de cada componente é traçada, o ícone entra com um pulo e os softwares aparecem um a um */
+.components.is-anim .comp { border-top-color: transparent; }
+.components.is-anim .comp::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease) calc(var(--k) * 150ms); }
+.components.is-anim .comp-thumb { opacity: 0; transform: scale(.6) rotate(-10deg); transition: opacity .3s calc(var(--k) * 150ms + 200ms), transform .6s cubic-bezier(.34, 1.56, .64, 1) calc(var(--k) * 150ms + 200ms); }
+.components.is-anim .comp-n, .components.is-anim .comp h3, .components.is-anim .comp-text { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease) calc(var(--k) * 150ms + 300ms), transform .5s var(--ease) calc(var(--k) * 150ms + 300ms); }
+.components.is-anim .comp-tools { border-top-color: transparent; position: relative; }
+.components.is-anim .comp-tools::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 150ms + 450ms); }
+.components.is-anim .comp-tools li { opacity: 0; transform: translateY(6px); transition: opacity .35s var(--ease) calc(var(--k) * 150ms + var(--t) * 70ms + 550ms), transform .35s var(--ease) calc(var(--k) * 150ms + var(--t) * 70ms + 550ms); }
+.components.is-on .comp::before, .components.is-on .comp-tools::before { transform: none; }
+.components.is-on .comp-thumb, .components.is-on .comp-n, .components.is-on .comp h3, .components.is-on .comp-text, .components.is-on .comp-tools li { opacity: 1; transform: none; }
+
+/* Contato: cada forma de contato é "exportada" em sequência, com a linha traçada e a seta chegando por último */
+.contact.is-anim { border-top-color: transparent; position: relative; }
+.contact.is-anim::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease) 200ms; }
+.contact.is-anim li { position: relative; border-bottom-color: transparent; }
+.contact.is-anim li::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 140ms + 300ms); }
+.contact.is-anim .ibox { opacity: 0; transform: scale(.6); transition: opacity .3s calc(var(--k) * 140ms + 250ms), transform .55s cubic-bezier(.34, 1.56, .64, 1) calc(var(--k) * 140ms + 250ms); }
+.contact.is-anim .ct-txt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease) calc(var(--k) * 140ms + 330ms), transform .5s var(--ease) calc(var(--k) * 140ms + 330ms); }
+.contact.is-anim .ct-go { opacity: 0; transform: translateX(-10px); transition: opacity .4s var(--ease) calc(var(--k) * 140ms + 480ms), transform .4s var(--ease) calc(var(--k) * 140ms + 480ms); }
+.contact.is-on::before, .contact.is-on li::after { transform: none; }
+.contact.is-on .ibox, .contact.is-on .ct-txt, .contact.is-on .ct-go { opacity: 1; transform: none; }

@@ -159,6 +159,66 @@ $('#contact').innerHTML = CONTACT.map((c) => {
   return `<li><a class="ct-row${c.download ? ' is-dl' : ''}" href="${esc(c.href)}"${ext}${dl}>${inner}<span class="ct-go" aria-hidden="true">${c.download ? '↓' : '↗'}</span></a></li>`;
 }).join('');
 
+/* entrada do Sobre, de O que eu faço e do Contato (a stack tem a dela, a escada é desenhada pela rolagem).
+   Cada bloco ganha .is-anim e, ao aparecer, .is-on; terminada a entrada, as duas saem, para os
+   efeitos de passar o mouse voltarem a responder na hora. */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const setVar = (el, name, v) => el.style.setProperty(name, v);
+  const blocks = [];
+  const add = (el, total, onShow) => { if (el) { el.classList.add('is-anim'); blocks.push({ el, total, onShow }); } };
+
+  // Sobre: a foto abre, depois o texto sobe
+  const sobre = $('.sobre-grid');
+  setVar($('.photo', sobre), '--d', 0);
+  $$('.lead, .sobre-body p', sobre).forEach((p, i) => { p.dataset.rise = ''; setVar(p, '--d', 250 + i * 120); });
+  add(sobre, 1800);
+
+  // números: a régua é traçada e os valores contam até o número final
+  const stats = $('.stats');
+  $$('div', stats).forEach((d, k) => setVar(d, '--k', k));
+  add(stats, 1600, () => $$('dd', stats).forEach((dd, k) => {
+    const m = dd.textContent.match(/^(\d+)(.*)$/);
+    if (!m) return;
+    const end = +m[1];
+    const start = end > 1000 ? end - 5 : 0; // ano conta a partir de alguns anos antes
+    const t0 = performance.now() + k * 150 + 200;
+    const step = (now) => {
+      const x = Math.min(1, Math.max(0, (now - t0) / 900));
+      dd.textContent = `${Math.round(start + (end - start) * (1 - Math.pow(1 - x, 3)))}${m[2]}`;
+      if (x < 1) requestAnimationFrame(step);
+    };
+    dd.textContent = `${start}${m[2]}`;
+    requestAnimationFrame(step);
+  }));
+
+  // O que eu faço: um componente por vez
+  const comps = $('#components');
+  $$('.comp', comps).forEach((c, k) => {
+    setVar(c, '--k', k);
+    $$('.comp-tools li', c).forEach((li, t) => setVar(li, '--t', t));
+  });
+  add(comps, 2200);
+
+  // Contato: a foto abre, o convite sobe e as formas de contato entram uma a uma
+  const contato = $('.contato');
+  setVar($('.photo', contato), '--d', 0);
+  $$('.contato-text > *', contato).forEach((el, i) => { el.dataset.rise = ''; setVar(el, '--d', 150 + i * 150); });
+  add(contato, 1800);
+  const contactList = $('#contact');
+  $$('li', contactList).forEach((li, k) => setVar(li, '--k', k));
+  add(contactList, 1600);
+
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const b = blocks.find((x) => x.el === e.target);
+    e.target.classList.add('is-on');
+    b.onShow?.();
+    setTimeout(() => e.target.classList.remove('is-anim', 'is-on'), b.total);
+  }), { rootMargin: '0px 0px -12% 0px' });
+  blocks.forEach((b) => io.observe(b.el));
+}
+
 $('#mini-swatches').innerHTML = MATERIALS.map((m) => `
   <li><button type="button" class="mini" data-id="${m.id}" title="${esc(m.name)}" aria-pressed="false"><span class="chip f-${m.id}" aria-hidden="true"></span><span class="sr">${esc(m.name)}</span></button></li>`).join('');
 
