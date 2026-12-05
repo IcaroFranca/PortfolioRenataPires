@@ -411,8 +411,19 @@ $('.toolbar').addEventListener('click', (e) => {
   if (act === 'zoom-out') api?.zoom(1.25);
   if (act === 'extents') goScene('ambiente');
   if (act === 'render') setMode(api?.mode === 'render' ? 'sketch' : 'render');
-  if (act === 'full') toggleFull();
 });
+$('.vp-full').addEventListener('click', () => toggleFull());
+// painel de luzes do render: recolhe para uma barrinha e abre de novo
+{
+  const mix = $('#lightmix');
+  const head = $('.lm-title', mix);
+  head.addEventListener('click', () => {
+    const min = mix.classList.toggle('is-min');
+    head.setAttribute('aria-expanded', String(!min));
+    head.dataset.tip = min ? 'Mostrar as luzes' : 'Minimizar as luzes';
+    head.removeAttribute('title');
+  });
+}
 $$('.style-card').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.style)));
 $('.scenetabs').addEventListener('click', (e) => { const b = e.target.closest('[data-scene]'); if (b) goScene(b.dataset.scene); });
 $('#mini-swatches').addEventListener('click', (e) => { const b = e.target.closest('.mini'); if (b) setPaint(b.dataset.id); });

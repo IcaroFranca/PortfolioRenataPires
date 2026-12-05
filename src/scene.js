@@ -124,7 +124,7 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   controls.zoomToCursor = true; // como no SketchUp: o zoom vai na direção do cursor
   controls.zoomSpeed = 1.2;
   controls.minDistance = 0.6;
-  controls.maxDistance = 22;
+  controls.maxDistance = 50; // dá para afastar até ver a sala pequena no terreno
   controls.maxPolarAngle = Math.PI * 0.495;
 
   /* ---- fundo do modo esboço: céu em degradê + chão */

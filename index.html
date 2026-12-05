@@ -122,8 +122,6 @@
         <button class="tool" data-act="extents" title="Zoom extensões (Shift + Z)"><svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" fill="none"/><circle cx="12" cy="12" r="3.5" fill="none"/></svg><span>Extensões</span></button>
         <span class="sep" aria-hidden="true"></span>
         <button class="tool tool-render" data-act="render" title="Renderizar (R)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 13h12a6 6 0 0 1-12 0z" fill="none"/><path d="M9 10.5c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5M12 6.5V8M17 14.5c2 0 3-1 3.5-3M5 14c-1.5 0-2.5-.8-2.5-2" fill="none"/></svg><span>Renderizar</span></button>
-        <span class="sep sep-push" aria-hidden="true"></span>
-        <button class="tool tool-full" data-act="full" title="Tela cheia (F)" aria-pressed="false"><svg class="i-open" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none"/></svg><svg class="i-close" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none"/></svg><span>Tela cheia</span></button>
       </div>
 
       <div class="workspace">
@@ -147,7 +145,7 @@
           </div>
 
           <form class="lightmix" id="lightmix" aria-label="Luzes do render" onsubmit="return false">
-            <p class="lm-title">Luzes <small>projeto luminotécnico</small></p>
+            <button type="button" class="lm-title" aria-expanded="true" title="Minimizar as luzes"><span>Luzes <small>projeto luminotécnico</small></span><svg class="lm-chev" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
             <label class="lm-row"><input type="checkbox" data-light="pendente" checked /><span>Pendente</span></label>
             <label class="lm-row"><input type="checkbox" data-light="piso" checked /><span>Luminária de piso</span></label>
             <label class="lm-row"><input type="checkbox" data-light="destaque" checked /><span>Destaque no quadro</span></label>
@@ -161,6 +159,7 @@
             </label>
           </form>
 
+          <button class="tool tool-full vp-full" data-act="full" title="Tela cheia (F)" aria-pressed="false"><svg class="i-open" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none"/></svg><svg class="i-close" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none"/></svg><span>Tela cheia</span></button>
           <p class="vp-hint" id="vp-hint">Arraste para girar · role para dar zoom</p>
           <noscript><p class="vp-hint">O modelo 3D precisa de JavaScript.</p></noscript>
         </div>
