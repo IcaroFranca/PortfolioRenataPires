@@ -671,8 +671,13 @@ div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
 /* só na tela cheia (celular e computador) */
 .app.is-max .vp-tray { display: grid; }
 .app.is-max .vfb { top: 60px; }
-.app.is-max.tray-off .tray { display: none; }
-.app.is-max.tray-off .workspace { grid-template-columns: 1fr; }
+/* recolher o painel desliza: a coluna dele vai a 0 e o conteúdo mantém a largura (não se espreme no caminho) */
+.app.is-max { --tray-w: 320px; }
+.app.is-max .workspace { transition: grid-template-columns .4s var(--ease, cubic-bezier(.2, .7, .2, 1)); }
+.app.is-max .tray { overflow-x: hidden; transition: border-color .4s, visibility 0s; }
+.app.is-max .tray > * { min-width: var(--tray-w); }
+.app.is-max.tray-off .workspace { grid-template-columns: 1fr 0px; }
+.app.is-max.tray-off .tray { border-left-color: transparent; visibility: hidden; transition: border-color .4s, visibility 0s .4s; }
 .viewport.is-render .vp-full { background: rgb(23 17 13 / .86); border-color: rgb(255 255 255 / .14); color: #e9dccd; }
 .app.is-max {
   position: fixed; inset: 0; z-index: 90;
@@ -706,11 +711,11 @@ html.app-max { overflow: hidden; }
 }
 /* celular deitado na tela cheia: painel na lateral direita, como no desktop, para o 3D ter a altura toda */
 @media (max-width: 760px) and (orientation: landscape) {
-  .app.is-max { display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: auto minmax(0, 1fr); }
+  .app.is-max { --tray-w: 250px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: auto minmax(0, 1fr); transition: grid-template-columns .4s var(--ease, cubic-bezier(.2, .7, .2, 1)); }
   .app.is-max .toolbar { grid-column: 1 / -1; }
   .app.is-max .viewport { grid-column: 1; grid-row: 2; height: auto; min-height: 0; }
   .app.is-max .tray { grid-column: 2; grid-row: 2; max-height: none; border-top: 0; border-left: 1px solid var(--line); overflow-y: auto; }
-  .app.is-max.tray-off { grid-template-columns: minmax(0, 1fr); }
+  .app.is-max.tray-off { grid-template-columns: minmax(0, 1fr) 0px; }
   /* luzes do render: coluna estreita à esquerda, rolando por dentro se a tela for baixa */
   .app.is-max .lightmix { right: auto; width: 240px; grid-template-columns: 1fr; max-height: calc(100% - 60px); overflow-y: auto; }
   .app.is-max .lightmix .lm-title, .app.is-max .lightmix .lm-slider { grid-column: auto; }
