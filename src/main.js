@@ -454,7 +454,31 @@ async function toggleFull(force) {
   syncFull(on);
   if (on) appEl.scrollIntoView({ block: 'start' });
 }
-const onFsChange = () => syncFull(!!(document.fullscreenElement || document.webkitFullscreenElement));
+// no celular a tela cheia trava na horizontal (Android); onde não dá para travar (iPhone),
+// um aviso cobre o 3D em pé até o aparelho ser girado
+const handheld = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+function lockLandscape(on) {
+  const o = screen.orientation;
+  if (!handheld || !o) return;
+  if (on) o.lock?.('landscape').catch(() => { /* sem suporte: fica o aviso para girar */ });
+  else o.unlock?.();
+}
+appEl.insertAdjacentHTML('beforeend', `
+  <div class="rotate-hint" role="status">
+    <svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="15" y="6" width="18" height="30" rx="3"/><path d="M22 31h4"/>
+      <path d="M8 30a16 16 0 0 0 16 12M9 37l-1-7 7 1" class="rh-arrow"/>
+    </svg>
+    <p>Gire o celular para ver o modelo na horizontal</p>
+    <button type="button" class="rh-exit">Sair da tela cheia</button>
+  </div>`);
+$('.rh-exit', appEl).addEventListener('click', () => toggleFull(false));
+
+const onFsChange = () => {
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  syncFull(on);
+  lockLandscape(on);
+};
 document.addEventListener('fullscreenchange', onFsChange);
 document.addEventListener('webkitfullscreenchange', onFsChange);
 

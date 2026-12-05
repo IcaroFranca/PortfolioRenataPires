@@ -645,6 +645,21 @@ div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
 .app:fullscreen { height: 100vh; width: 100vw; }
 .app::backdrop { background: var(--ui); }
 html.app-max { overflow: hidden; }
+/* celular em pé na tela cheia: o modelo pede para girar (onde a orientação não trava sozinha) */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 819px) {
+  .app.is-max .rotate-hint {
+    position: absolute; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 32px; text-align: center;
+    background: rgb(42 33 28 / .94); color: #f6f2ed;
+  }
+  .rotate-hint p { font-family: var(--serif); font-size: 22px; line-height: 1.25; max-width: 15em; margin: 0; }
+  .rotate-hint svg { animation: rh-turn 2.4s var(--ease, ease) infinite; }
+  .rh-exit { font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid rgb(246 242 237 / .5); border-radius: 6px; padding: 8px 14px; }
+}
+@keyframes rh-turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .rotate-hint svg { animation: none; } }
 @media (max-width: 760px) {
   .sep-push { margin: 6px 4px; margin-left: auto; width: 0; }
   .app.is-max { display: flex; flex-direction: column; }
