@@ -312,16 +312,14 @@ p { margin: 0; }
 .wl-tag span { font-weight: 500; font-size: 12px; color: #fff; background: var(--sel); padding: 2px 8px; border-radius: 4px; }
 .wl-name span, .wl-name em { display: inline-block; }
 
-/* capa montada ao abrir o site: as peças começam espalhadas e dois cursores do programa arrastam cada uma
-   para o seu lugar, com a ferramenta Mover (html.intro vem do <head>; o JS faz os arrastes e tira a classe no fim).
-   As posições de partida ficam aqui, para a capa já abrir desmontada, sem piscar pronta antes. */
+/* capa montada ao abrir o site: cada peça (a foto, o nome, cada botão e cada ícone da stack) está fora da tela,
+   e cursores do programa a trazem para o lugar com a ferramenta Mover (html.intro vem do <head>; o JS calcula
+   de onde cada peça vem, faz os arrastes e tira a classe no fim). Até lá as peças ficam escondidas, sem piscar prontas. */
 html.intro .welcome { overflow: clip; }
-html.intro .wl-photo { transform: translate(12vw, 16vh) rotate(5deg) scale(.88); }
-html.intro .wl-name span { transform: translate(26vw, 30vh) rotate(-7deg); }
-html.intro .wl-name em { transform: translate(-4vw, 42vh) rotate(6deg); }
-html.intro .wl-cta { transform: translate(34vw, -8vh) rotate(-4deg); }
-html.intro .wl-stack { transform: translate(18vw, 6vh) rotate(3deg); }
-html.intro :is(.wl-k, .wl-role, .wl-lead, .wl-tag, .wl-win > .dlg-h) { opacity: 0; }
+html.intro :is(.wl-photo, .wl-name span, .wl-name em, .wl-cta .btn, .wl-stack-list li, .wl-stack-k,
+  .wl-k, .wl-role, .wl-lead, .wl-tag, .wl-win > .dlg-h) { opacity: 0; }
+/* sem as transições de passar o mouse: a peça tem que pular para fora da tela, não deslizar até lá */
+html.intro :is(.wl-photo, .wl-name span, .wl-name em, .wl-cta .btn, .wl-stack-list li) { transition: none; }
 /* a peça sendo arrastada fica selecionada, como no programa */
 .is-dragging { outline: 1.5px solid var(--sel); outline-offset: 6px; }
 /* os cursores: a seta do programa e, ao arrastar, o selo da ferramenta Mover */

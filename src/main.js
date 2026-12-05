@@ -247,8 +247,8 @@ function hint() {
 }
 function status(text) { sbText.textContent = text; }
 
-/* capa montada ao abrir: as peças começam espalhadas (posições no CSS, html.intro) e dois cursores do programa
-   arrastam cada uma para o lugar com a ferramenta Mover. A barra de status narra o movimento e a caixa Medidas
+/* capa montada ao abrir: cada peça (a foto, o nome, cada botão e cada ícone da stack) começa fora da tela e
+   quatro cursores do programa a trazem para o lugar com a ferramenta Mover. A barra de status narra o movimento e a caixa Medidas
    mostra a distância de cada arraste. Rolar, clicar ou teclar durante a montagem a conclui na hora. */
 {
   const root = document.documentElement;
@@ -293,54 +293,93 @@ function status(text) { sbText.textContent = text; }
     const fadeIn = (el, delay = 0) => track(el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay, easing: EASE, fill: 'forwards' }));
     const MM = 25.4 / 96;
 
-    // um arraste: o cursor vai até o meio da peça, pega, e leva até onde ela deve ficar
-    async function drag(c, el, label) {
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      await moveTo(c, cx, cy, 360);
+    // só mede depois das fontes: com a fonte de reserva o layout é outro e as peças "de fora" cairiam dentro da tela
+    const start = () => {
+    // as peças: cada uma sai de uma borda da tela (dx, dy em px a partir do lugar final) e tem um nome para a etiqueta
+    const W = innerWidth;
+    const H = innerHeight;
+    const pieces = [];
+    const piece = (el, label, from) => { if (el) pieces.push({ el, label, from }); };
+    const fromRight = (r) => ({ dx: W - r.left + 60, dy: 30, rot: 6 });
+    const fromLeft = (r, dy = 0, rot = -6) => ({ dx: -(r.right + 60), dy, rot });
+    const fromBottom = (r, dx = 0, rot = 0) => ({ dx, dy: Math.max(H - r.top, 0) + 60, rot });
+    piece($('.wl-photo'), 'foto da capa', fromRight);
+    piece($('.wl-name span'), 'Renata', (r) => fromLeft(r, -20, -6));
+    piece($('.wl-name em'), 'Pires', (r) => fromLeft(r, 40, 5));
+    $$('.wl-cta .btn').forEach((b, i) => piece(b, b.textContent.trim(), (r) => fromBottom(r, i ? 70 : -70, i ? 5 : -5)));
+    $$('#hero-stack li').forEach((li, i, all) => piece(li, li.getAttribute('title')?.split(' · ')[0] || li.textContent.split(' · ')[0], (r) => fromBottom(r, (i - (all.length - 1) / 2) * 24, ((i % 3) - 1) * 9)));
+    // posição final medida com as peças no lugar; depois cada uma vai para fora da tela e aparece
+    pieces.forEach((p) => {
+      p.rect = p.el.getBoundingClientRect();
+      const f = p.from(p.rect);
+      p.start = `translate(${f.dx}px, ${f.dy}px) rotate(${f.rot}deg)`;
+      p.dist = Math.hypot(f.dx, f.dy);
+      p.el.style.transform = p.start;
+      p.el.style.opacity = '1';
+    });
+    const clean = () => pieces.forEach((p) => { p.el.style.transform = ''; p.el.style.opacity = ''; });
+
+    // um arraste: o cursor vai buscar a peça fora da tela (pela borda mais próxima), pega e traz para o lugar
+    const clampX = (x) => Math.min(W - 6, Math.max(6, x));
+    const clampY = (y) => Math.min(H - 6, Math.max(6, y));
+    async function drag(c, p) {
+      const r = p.rect;
+      const m = new DOMMatrix(p.start);
+      // ponto da peça (já fora da tela) mais perto da área visível: é por ali que o cursor a segura
+      const gx = clampX(r.left + r.width / 2) + m.e;
+      const gy = clampY(r.top + r.height / 2) + m.f;
+      await moveTo(c, gx, gy, 300);
       if (done) return;
-      const m = new DOMMatrix(getComputedStyle(el).transform);
       const tag = $('.ic-tag', c);
       c.classList.add('is-grab');
-      tag.textContent = `Mover · ${label}`;
+      tag.textContent = `Mover · ${p.label}`;
       tag.style.opacity = 1;
-      el.classList.add('is-dragging');
-      status(`Mover: ${label}`);
-      vcb.textContent = `${(Math.hypot(m.e, m.f) * MM / 10).toFixed(1).replace('.', ',')} cm`;
+      p.el.classList.add('is-dragging');
+      status(`Mover: ${p.label}`);
+      vcb.textContent = `${(p.dist * MM / 10).toFixed(1).replace('.', ',')} cm`;
       await Promise.all([
-        track(el.animate([{ transform: m.toString() }, { transform: 'none' }], { duration: 600, easing: EASE, fill: 'forwards' })).finished,
-        moveTo(c, cx - m.e, cy - m.f, 600),
+        track(p.el.animate([{ transform: p.start }, { transform: 'none' }], { duration: 560, easing: EASE, fill: 'forwards' })).finished,
+        moveTo(c, gx - m.e, gy - m.f, 560),
       ]);
       c.classList.toggle('is-grab', false);
       tag.style.opacity = 0;
-      el.classList.toggle('is-dragging', false);
-      await wait(60);
+      p.el.classList.toggle('is-dragging', false);
+      p.placed?.();
+      await wait(40);
     }
 
-    const blue = makeCursor('#2a6df4', innerWidth + 40, innerHeight * 0.75);
-    const terra = makeCursor('#b2603e', -40, innerHeight * 0.85);
+    // quatro cursores, cada um entrando por um canto; as peças são divididas entre eles na ordem
+    const crew = [
+      makeCursor('#2a6df4', W + 40, H * 0.3),
+      makeCursor('#b2603e', -40, H * 0.4),
+      makeCursor('#3e8f5a', W * 0.3, H + 40),
+      makeCursor('#2a211c', W * 0.7, H + 40),
+    ];
     status('Novo modelo: Portfólio.skp');
     fadeIn($('.wl-win > .dlg-h'));
+    // o que aparece quando certas peças chegam: a etiqueta com a foto, os textos com o nome, o rótulo com a stack
+    const byEl = (sel) => pieces.find((p) => p.el === $(sel));
+    const photo = byEl('.wl-photo');
+    if (photo) photo.placed = () => fadeIn($('.wl-tag'));
+    const pires = byEl('.wl-name em');
+    if (pires) pires.placed = () => { fadeIn($('.wl-k')); fadeIn($('.wl-role'), 120); fadeIn($('.wl-lead'), 240); };
+    const firstIcon = pieces.find((p) => p.el.matches('#hero-stack li'));
+    if (firstIcon) firstIcon.placed = () => fadeIn($('.wl-stack-k'));
 
-    const one = (async () => {
-      await wait(150);
-      await drag(blue, $('.wl-photo'), 'foto da capa');
-      fadeIn($('.wl-tag'));
-      await drag(blue, $('.wl-cta'), 'botões');
-      await drag(blue, $('.wl-stack'), 'stack');
-      await moveTo(blue, innerWidth + 40, blue._y + 60, 500);
-    })();
-    const two = (async () => {
-      await wait(350);
-      await drag(terra, $('.wl-name span'), 'Renata');
-      await drag(terra, $('.wl-name em'), 'Pires');
-      fadeIn($('.wl-k'));
-      fadeIn($('.wl-role'), 120);
-      fadeIn($('.wl-lead'), 240);
-      await moveTo(terra, -40, terra._y + 80, 500);
-    })();
-    Promise.all([one, two]).then(() => setTimeout(finish, 350), finish);
+    const jobs = crew.map((c, k) => (async () => {
+      await wait(k * 120);
+      for (let i = k; i < pieces.length; i += crew.length) {
+        if (done) return;
+        await drag(c, pieces[i]);
+      }
+      // sai pela borda de onde veio
+      await moveTo(c, k === 0 ? W + 40 : k === 1 ? -40 : c._x, k > 1 ? H + 40 : c._y, 450);
+    })());
+    const end = () => { clean(); finish(); };
+    Promise.all(jobs).then(() => setTimeout(end, 300), end);
+    ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, clean, { once: true, passive: true }));
+    };
+    Promise.race([document.fonts?.ready, wait(900)]).then(() => { if (!done) start(); });
   }
 }
 
