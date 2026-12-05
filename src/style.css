@@ -883,6 +883,17 @@ input[type="text"], input[type="email"], textarea { cursor: text; }
 .is-on .photo { clip-path: inset(0 0 0 0); }
 .is-on .photo img { transform: none; }
 
+/* Sobre: a foto começa pequena e um cursor a leva ao tamanho certo com a ferramenta Escala (o JS faz o arraste) */
+.sobre-grid.is-anim .photo-sobre { clip-path: none; transform: scale(.38); transform-origin: 0 0; transition: none; }
+.sobre-grid.is-anim .photo-sobre img { transform: none; transition: none; }
+.scale-box { position: absolute; z-index: 30; pointer-events: none; border: 1.5px solid var(--sel); box-sizing: border-box; }
+.scale-box i { position: absolute; width: 10px; height: 10px; background: #fff; border: 1.5px solid var(--sel); box-sizing: border-box; }
+.scale-box .s1 { left: -6px; top: -6px; } .scale-box .s2 { right: -6px; top: -6px; } .scale-box .s3 { left: -6px; bottom: -6px; }
+.scale-box .s4 { right: -6px; bottom: -6px; background: var(--sel); }
+.scale-cursor { position: absolute; left: 0; top: 0; z-index: 31; width: 26px; height: 26px; pointer-events: none; }
+.scale-cursor .ic-move { position: absolute; left: 15px; top: 17px; width: 20px; height: 20px; opacity: 0; transition: opacity .12s; }
+.scale-cursor.is-grab .ic-move { opacity: 1; }
+
 /* Sobre: a régua dos números é traçada e as divisórias sobem */
 .stats.is-anim { border-top-color: transparent; position: relative; }
 .stats.is-anim::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease); }

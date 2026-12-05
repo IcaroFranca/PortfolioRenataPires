@@ -167,11 +167,71 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   const blocks = [];
   const add = (el, total, onShow) => { if (el) { el.classList.add('is-anim'); blocks.push({ el, total, onShow }); } };
 
-  // Sobre: a foto abre, depois o texto sobe
+  // Sobre: a foto começa pequena e um cursor a estica até o tamanho dela com a ferramenta Escala; o texto sobe junto
   const sobre = $('.sobre-grid');
-  setVar($('.photo', sobre), '--d', 0);
   $$('.lead, .sobre-body p', sobre).forEach((p, i) => { p.dataset.rise = ''; setVar(p, '--d', 250 + i * 120); });
-  add(sobre, 1800);
+  const SMALL = 0.38;
+  // a foto já começa a carregar, para não aparecer vazia enquanto é ajustada
+  const sobreImg = $('.photo-sobre img', sobre);
+  if (sobreImg) sobreImg.loading = 'eager';
+  async function scalePhoto() {
+    const fig = $('.photo-sobre', sobre);
+    const r = fig.getBoundingClientRect();
+    const x0 = r.left + scrollX;
+    const y0 = r.top + scrollY;
+    const w0 = r.width;
+    const h0 = r.height;
+    const w1 = w0 / SMALL;
+    const h1 = h0 / SMALL;
+    const EASE = 'cubic-bezier(.45, 0, .2, 1)';
+    // caixa de seleção com as alças, do tamanho da foto; a alça do canto de baixo é a que o cursor puxa
+    const box = document.createElement('div');
+    box.className = 'scale-box';
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = '<i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i>';
+    Object.assign(box.style, { left: `${x0}px`, top: `${y0}px`, width: `${w0}px`, height: `${h0}px` });
+    const cur = document.createElement('div');
+    cur.className = 'scale-cursor';
+    cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 2.5v16.8l4.4-4.3 2.8 6.5 2.8-1.2-2.8-6.4h6.2z" fill="#2a211c" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+      + '<svg class="ic-move" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.3" fill="#fff" stroke="#2a6df4" stroke-width="1.2"/><path d="M5.5 14.5l9-9M5.5 14.5v-3.6M5.5 14.5h3.6M14.5 5.5h-3.6M14.5 5.5v3.6" fill="none" stroke="#2a6df4" stroke-width="1.3" stroke-linecap="round"/></svg>';
+    document.body.append(box, cur);
+    const at = (x, y) => `translate(${x}px, ${y}px)`;
+    const sx = x0 + w1 * 0.75;
+    const sy = y0 + h1 + 60;
+    cur.style.transform = at(sx, sy);
+    // o cursor chega na alça do canto, pega e puxa até o tamanho certo
+    await cur.animate([{ transform: at(sx, sy) }, { transform: at(x0 + w0, y0 + h0) }], { duration: 500, easing: EASE, fill: 'forwards' }).finished;
+    cur.classList.add('is-grab');
+    status('Escala: arraste a alça do canto para ajustar a foto');
+    const t0 = performance.now();
+    const pct = (now) => {
+      const k = Math.min(1, (now - t0) / 1200);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; // mesma curva do arraste, aproximada
+      vcb.textContent = `${Math.round((SMALL + (1 - SMALL) * e) * 100)}%`;
+      if (k < 1) requestAnimationFrame(pct);
+    };
+    requestAnimationFrame(pct);
+    const grow = fig.animate([{ transform: `scale(${SMALL})` }, { transform: 'none' }], { duration: 1200, easing: EASE, fill: 'forwards' });
+    await Promise.all([
+      grow.finished,
+      box.animate([{ width: `${w0}px`, height: `${h0}px` }, { width: `${w1}px`, height: `${h1}px` }], { duration: 1200, easing: EASE, fill: 'forwards' }).finished,
+      cur.animate([{ transform: at(x0 + w0, y0 + h0) }, { transform: at(x0 + w1, y0 + h1) }], { duration: 1200, easing: EASE, fill: 'forwards' }).finished,
+    ]);
+    cur.classList.remove('is-grab');
+    vcb.textContent = '100%';
+    status('Escala: foto no tamanho certo');
+    // a foto fica no lugar; a caixa some e o cursor sai
+    sobre.classList.remove('is-anim', 'is-on');
+    grow.cancel();
+    await Promise.all([
+      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished,
+      cur.animate([{ transform: at(x0 + w1, y0 + h1) }, { transform: at(x0 + w1 + 80, y0 + h1 + 140) }, ], { duration: 450, easing: EASE, fill: 'forwards' }).finished,
+    ]);
+    box.parentNode?.removeChild(box);
+    cur.parentNode?.removeChild(cur);
+  }
+  add(sobre, 6000, () => { scalePhoto(); });
 
   // números: a régua é traçada e os valores contam até o número final
   const stats = $('.stats');
