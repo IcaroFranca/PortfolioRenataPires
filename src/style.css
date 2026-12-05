@@ -575,7 +575,8 @@ main { counter-reset: sec; }
 .ibox.ibox-hero svg, .ibox.ibox-hero img { width: 28px; height: 28px; }
 .ibox.ibox-hero.is-wide img { width: 42px; height: auto; }
 /* capa, stack, jeito de trabalhar e contato: o ícone solto, sem a caixinha, do tamanho que ela tinha */
-:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox { background: none; border: 0; border-radius: 0; }
+/* .ibox.ibox para vencer a regra dos ícones de traço com cor própria, que também pinta um fundo */
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.ibox { background: none; border: 0; border-radius: 0; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox :is(svg, img) { width: 100%; height: 100%; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox img { border-radius: 10px; object-fit: contain; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-wide img { height: auto; border-radius: 0; }
