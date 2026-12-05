@@ -556,6 +556,26 @@ main { counter-reset: sec; }
   .ext-tags { grid-column: 2; justify-content: flex-start; max-width: none; }
 }
 
+/* animação de instalação da stack (como no gerenciador de extensões): quando a lista entra na tela,
+   cada extensão é "instalada" em sequência. A linha de baixo é traçada, o ícone entra com um pulo
+   e o texto sobe. --k é a posição da extensão na fila. Só com .is-anim (JS ligado e movimento permitido). */
+.stack.is-anim .stack-group:first-child .stack-list { position: relative; border-top-color: transparent; }
+.stack.is-anim .stack-group:first-child .stack-list::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
+.stack.is-anim .ext { position: relative; border-bottom-color: transparent; }
+.stack.is-anim .ext::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 140ms + 100ms); }
+.stack.is-anim .ext .ibox { opacity: 0; transform: scale(.55) rotate(-8deg); transition: opacity .3s calc(var(--k) * 140ms), transform .55s cubic-bezier(.34, 1.56, .64, 1) calc(var(--k) * 140ms); }
+.stack.is-anim .ext-body { opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease) calc(var(--k) * 140ms + 90ms), transform .45s var(--ease) calc(var(--k) * 140ms + 90ms); }
+.stack.is-anim .ext-tags { opacity: 0; transition: opacity .45s var(--ease) calc(var(--k) * 140ms + 220ms); }
+.stack.is-anim .stack-g { opacity: 0; transform: translateX(-8px); transition: opacity .4s var(--ease) calc(var(--k) * 140ms), transform .4s var(--ease) calc(var(--k) * 140ms); }
+.stack.is-on .stack-group:first-child .stack-list::before, .stack.is-on .ext::after { transform: scaleX(1); }
+.stack.is-on .ext .ibox, .stack.is-on .ext-body, .stack.is-on .ext-tags, .stack.is-on .stack-g { opacity: 1; transform: none; }
+/* o jeito de trabalhar entra logo depois, um cartão de cada vez */
+.soft.is-anim .soft-card { position: relative; border-top-color: transparent; }
+.soft.is-anim .soft-card::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 130ms); }
+.soft.is-anim .soft-card > * { opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease) calc(var(--k) * 130ms + 150ms), transform .45s var(--ease) calc(var(--k) * 130ms + 150ms); }
+.soft.is-on .soft-card::before { transform: scaleX(1); }
+.soft.is-on .soft-card > * { opacity: 1; transform: none; }
+
 .sub-title { font-family: var(--serif); font-size: clamp(26px, 3vw, 34px); margin: 48px 0 16px; }
 .soft { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
 @media (max-width: 1100px) { .soft { grid-template-columns: repeat(2, 1fr); } }

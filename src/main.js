@@ -95,6 +95,29 @@ $('#soft').innerHTML = SOFT.map((s) => `
     <div><p class="soft-name">${esc(s.name)}</p><p class="soft-text">${esc(s.back)}</p></div>
   </li>`).join('');
 
+// a stack se "instala" quando entra na tela, uma extensão por vez, com o andamento na barra de status
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const stackEl = $('#stack');
+  const softEl = $('#soft');
+  const exts = $$('.ext', stackEl);
+  exts.forEach((el, k) => el.style.setProperty('--k', k));
+  // o nome do grupo aparece junto com a primeira extensão dele
+  $$('.stack-group', stackEl).forEach((g) => g.style.setProperty('--k', exts.indexOf($('.ext', g))));
+  $$('.soft-card', softEl).forEach((el, k) => el.style.setProperty('--k', k));
+  stackEl.classList.add('is-anim');
+  softEl.classList.add('is-anim');
+  const reveal = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    reveal.unobserve(e.target);
+    e.target.classList.add('is-on');
+    if (e.target !== stackEl) return;
+    exts.forEach((el, k) => setTimeout(() => status(`Instalando ${$('.ext-name', el).textContent}… (${k + 1} de ${exts.length})`), k * 140));
+    setTimeout(() => status(`${exts.length} extensões instaladas.`), exts.length * 140 + 400);
+  }), { rootMargin: '0px 0px -15% 0px' });
+  reveal.observe(stackEl);
+  reveal.observe(softEl);
+}
+
 // stack na capa: só os ícones; a dica mostra o nome e onde ela usa (tabindex para aparecer também no teclado)
 $('#hero-stack').innerHTML = STACK.map((s) => {
   const tip = `${s.name} · ${s.tags.join(', ')}`;
@@ -247,7 +270,13 @@ function status(text) { sbText.textContent = text; }
         $('.step-dim', el).textContent = m(RISE_CM * (i + 1) * Math.min(1, line * 2.2));
       }
     });
-    if (active >= 0) {
+    // a escada só escreve na barra de status enquanto aparece na tela (pulando direto para outra seção,
+    // ela termina de se desenhar fora da vista e não pode atropelar a mensagem de quem está na tela)
+    const r = wrap.getBoundingClientRect();
+    const visible = r.bottom > 0 && r.top < innerHeight;
+    if (!visible) {
+      // nada na barra de status
+    } else if (active >= 0) {
       const el = steps[active];
       $('#vcb').textContent = $('.step-dim', el).textContent;
       status(`Linha · degrau ${active + 1} de ${n}: ${role(active)}`);
