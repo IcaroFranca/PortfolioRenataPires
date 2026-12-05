@@ -347,10 +347,12 @@ main { counter-reset: sec; }
 .wl-win > .dlg-h::before { content: none; }
 
 /* sobre */
-.sobre-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); margin-top: clamp(28px, 4vw, 44px); align-items: end; }
+.sobre-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); margin-top: clamp(28px, 4vw, 44px); align-items: start; }
 .sobre-text { display: grid; gap: clamp(24px, 3vw, 40px); }
 .lead { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 34px); line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); font-variation-settings: 'opsz' 72; }
 .lead em { font-style: normal; color: var(--terra); }
+/* no Sobre, o topo das maiúsculas encosta na linha do topo da foto (sem o respiro da altura de linha) */
+.sobre-text .lead { text-box: trim-start cap alphabetic; }
 .sobre-body { display: grid; gap: 16px; font-size: 17px; color: var(--ink-2); padding-top: 8px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: clamp(48px, 6vw, 72px) 0 0; border-top: 1px solid var(--line); }
 .stats div { padding: 24px 20px 4px 0; display: flex; flex-direction: column-reverse; gap: 8px; }
