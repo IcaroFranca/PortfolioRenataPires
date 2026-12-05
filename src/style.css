@@ -39,6 +39,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--tb-h) + 8px); }
+/* nada passa da largura da página: as peças da capa saem de lado ao rolar e, sem o corte, alargavam a página;
+   no celular a tela se ajustava à largura nova (zoom para fora), a página se rearranjava e a rolagem pulava.
+   clip (e não hidden) não cria uma caixa de rolagem, então o sticky da escada continua funcionando */
+html, body { overflow-x: clip; }
 body {
   margin: 0;
   background: var(--ui-3);
