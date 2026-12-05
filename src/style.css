@@ -306,6 +306,9 @@ p { margin: 0; }
 .page-sel .grip { position: absolute; }
 .ps-tag { position: absolute; left: -1.5px; top: calc(100% + 6px); display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink); background: rgb(246 242 237 / .92); padding: 2px 6px 2px 0; border-radius: 4px; }
 .ps-tag span { font-weight: 500; font-size: 12px; color: #fff; background: var(--sel); padding: 2px 8px; border-radius: 4px; }
+.ps-tag { max-width: calc(100vw - 16px); }
+.ps-tag span { flex: none; }
+.ps-tag b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 
 @media (max-width: 760px) {
@@ -810,8 +813,7 @@ html.app-max { overflow: hidden; }
 /* =========================================================== cursores */
 html { cursor: var(--cur-arrow); }
 a, button, label, summary, select, [role="option"], [role="tab"], input[type="checkbox"], input[type="range"],
-.tool, .mini, .style-card, .panel-h button, .link-btn, .vfb-save, .btn, .ct-row,
-.wl-photo .sel-box, .photo, .comp, .ext, .soft-card, .step-card, .stats > div, .dlg-title, .lead {
+.tool, .mini, .style-card, .panel-h button, .link-btn, .vfb-save, .btn, .ct-row {
   cursor: var(--cur-pointer);
 }
 input[type="text"], input[type="email"], textarea { cursor: text; }

@@ -11,8 +11,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const ICONS = {
   cube: '<path d="M24 6 40 15v18L24 42 8 33V15z"/><path d="M8 15l16 9 16-9M24 24v18"/>',
   bulb: '<path d="M24 4v6M14 10l3 4M34 10l-3 4"/><path d="M16 18h16l-3 12H19z"/><path d="M20 30v6h8v-6M21 40h6"/>',
-  ruler: '<path d="M6 34 34 6l8 8-28 28z"/><path d="M14 26l3 3M18 22l4 4M22 18l3 3M26 14l4 4M30 10l3 3"/>',
-  spark: '<path d="M22 8c1.4 9.4 6.6 14.6 16 16-9.4 1.4-14.6 6.6-16 16-1.4-9.4-6.6-14.6-16-16 9.4-1.4 14.6-6.6 16-16z"/><path d="M38 5v8M34 9h8"/>',
+  // esquadro (régua triangular) com as marcas de medida na perna de baixo
+  ruler: '<path d="M8 6v34h34z"/><path d="M15 23v10h10z"/><path d="M14 40v-4M20 40v-3M26 40v-4M32 40v-3M38 40v-4"/>',
+  // chip de IA: processador com os pinos e o brilho da IA no centro
+  spark: '<rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/><path d="M24 17.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
@@ -159,46 +161,90 @@ function hint() {
 function status(text) { sbText.textContent = text; }
 
 /* ============================================================ seleção na página
-   Como no programa: clicar num cartão, foto ou item da página o seleciona. Ele ganha a caixa azul
-   com alças e a etiqueta "Entidade selecionada", e a caixa Medidas mostra o tamanho dele.
-   Só uma entidade fica selecionada por vez; no início é a foto da capa. */
+   Como no programa: clicar em qualquer coisa da página a seleciona. Ela ganha a caixa azul
+   com alças e a etiqueta "Entidade selecionada", e a caixa Medidas mostra o tamanho dela no sistema
+   métrico (1 px de CSS = 0,2646 mm, a medida física que o navegador usa).
+   Só uma entidade fica selecionada por vez; no início é a foto da capa. O 3D tem a seleção própria. */
 {
-  const txt = (el, sel) => el.querySelector(sel)?.textContent.trim().replace(/\s+/g, ' ');
-  const ENTITIES = [
+  const clip = (t, n = 32) => { t = (t || '').trim().replace(/\s+/g, ' '); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+  const txt = (el, sel) => clip(el.querySelector(sel)?.textContent);
+  // nomes melhores para as peças conhecidas; o resto recebe o tipo e um trecho do texto
+  const KNOWN = [
     ['.wl-photo .sel-box', () => 'Renata Pires'],
     ['.photo', () => 'Foto · Renata Pires'],
-    ['.comp', (el) => txt(el, 'h3')],
-    ['.ext', (el) => txt(el, '.ext-name')],
+    ['.comp', (el) => `Componente · ${txt(el, 'h3')}`],
+    ['.ext', (el) => `Extensão · ${txt(el, '.ext-name')}`],
     ['.soft-card', (el) => txt(el, '.soft-name')],
-    ['.step-card', (el) => txt(el, 'h3')],
-    ['.stats > div', (el) => txt(el, 'dt')],
-    ['#contact li', (el) => txt(el, '.ck')],
-    ['.dlg-title', (el) => el.textContent.trim()],
-    ['.lead', () => 'Texto · Sobre mim'],
+    ['.step-card', (el) => `Degrau · ${txt(el, 'h3')}`],
+    ['.stats > div', (el) => `Número · ${txt(el, 'dt')}`],
+    ['#contact li', (el) => `Contato · ${txt(el, '.ck')}`],
+    ['.ibox', () => 'Ícone'],
+    ['section.dlg', (el) => `Seção · ${txt(el, '.dlg-title')}`],
   ];
-  const SEL = ENTITIES.map(([s]) => s).join(',');
+  const KIND = {
+    IMG: 'Imagem', SVG: 'Ícone', P: 'Texto', SPAN: 'Texto', B: 'Texto', EM: 'Texto', SMALL: 'Texto', STRONG: 'Texto',
+    H1: 'Título', H2: 'Título', H3: 'Título', A: 'Link', BUTTON: 'Botão', LI: 'Item', UL: 'Lista', OL: 'Lista',
+    SECTION: 'Seção', ARTICLE: 'Cartão', FIGURE: 'Figura', FIGCAPTION: 'Legenda', HEADER: 'Cabeçalho', FOOTER: 'Rodapé',
+    DL: 'Números', DT: 'Texto', DD: 'Número', MAIN: 'Página', NAV: 'Menu', DIV: 'Grupo', LABEL: 'Campo', OUTPUT: 'Valor',
+  };
+  function nameOf(el) {
+    const known = KNOWN.find(([sel]) => el.matches(sel));
+    if (known) return known[1](el);
+    const kind = KIND[el.tagName.toUpperCase()] || 'Entidade';
+    const label = el.getAttribute('alt') || el.getAttribute('aria-label') || (kind === 'Ícone' ? '' : el.textContent);
+    return label && label.trim() ? `${kind} · ${clip(label)}` : kind;
+  }
+  // o que não entra: o 3D (seleção própria), as barras fixas, a própria caixa e as dicas
+  const OUT = '#modelo .app, .titlebar, .statusbar, .credit-pop, .page-sel, .tip';
+  function entityAt(target) {
+    if (!(target instanceof Element) || target.closest(OUT)) return null;
+    let el = target.closest('svg') || target; // dentro de um ícone, o ícone inteiro
+    if (el.closest('.wl-photo .sel-box')) return $('.wl-photo .sel-box');
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      const r = el.getBoundingClientRect();
+      if (r.width >= 2 && r.height >= 2) return el; // pula o que não tem caixa (display: contents etc.)
+    }
+    return null;
+  }
+  // px de CSS para o sistema métrico, na unidade que deixa o número legível
+  const MM = 25.4 / 96;
+  // as duas medidas na mesma unidade, escolhida pela maior delas
+  function sizeOf(el) {
+    const r = el.getBoundingClientRect();
+    const w = r.width * MM, h = r.height * MM, big = Math.max(w, h);
+    const [div, dec, unit] = big < 10 ? [1, 1, 'mm'] : big < 1000 ? [10, 1, 'cm'] : [1000, 2, 'm'];
+    const f = (v) => (v / div).toFixed(dec).replace('.', ',');
+    return `${f(w)} × ${f(h)} ${unit}`;
+  }
+
   const hero = $('.wl-photo');
+  const heroBox = $('.wl-photo .sel-box');
   const box = document.createElement('div');
   box.className = 'page-sel';
   box.setAttribute('aria-hidden', 'true');
   box.innerHTML = '<span class="grip g1"></span><span class="grip g2"></span><span class="grip g3"></span><span class="grip g4"></span><span class="ps-tag"><span>Entidade selecionada</span><b></b></span>';
   document.body.append(box);
   let current = null;
-  const sizeOf = (el) => { const r = el.getBoundingClientRect(); return `${Math.round(r.width)} × ${Math.round(r.height)} px`; };
   function place() {
     if (!current) return;
     const r = current.getBoundingClientRect();
-    const pad = 8;
+    const pad = r.width < 80 || r.height < 40 ? 4 : 8; // peças pequenas ganham uma folga menor
     box.style.transform = `translate(${r.left - pad}px, ${r.top - pad}px)`;
     box.style.width = `${r.width + pad * 2}px`;
     box.style.height = `${r.height + pad * 2}px`;
+    // a etiqueta não sai da tela: se passar da borda direita, desliza para dentro
+    const tag = $('.ps-tag', box);
+    tag.style.translate = '';
+    const over = tag.getBoundingClientRect().right - (innerWidth - 8);
+    if (over > 0) tag.style.translate = `${-Math.min(over, Math.max(0, r.left - pad - 8))}px 0`;
   }
   let raf = 0;
   const queue = () => { if (current && !raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); };
   const ro = new ResizeObserver(queue);
-  function choose(el, name) {
+  function choose(el) {
     if (current) ro.unobserve(current);
-    const isHero = el.matches('.wl-photo .sel-box');
+    const isHero = el === heroBox;
+    const name = nameOf(el);
     hero.classList.toggle('is-off', !isHero);
     current = isHero ? null : el;
     box.classList.toggle('on', !isHero);
@@ -211,15 +257,12 @@ function status(text) { sbText.textContent = text; }
     status(`Entidade selecionada: ${name}`);
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#modelo .app, .titlebar, .statusbar, .credit-pop')) return;
-    const el = e.target.closest(SEL);
-    if (!el) return;
-    const [, nameOf] = ENTITIES.find(([s]) => el.matches(s));
-    choose(el, nameOf(el) || 'Entidade');
+    const el = entityAt(e.target);
+    if (el) choose(el);
   });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
-  vcb.textContent = sizeOf($('.wl-photo .sel-box'));
+  vcb.textContent = sizeOf(heroBox);
 }
 
 /* ============================================================ escada da trajetória */
