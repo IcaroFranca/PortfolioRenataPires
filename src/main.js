@@ -119,9 +119,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
 }
 
 // stack na capa: só os ícones; a dica mostra o nome e onde ela usa (tabindex para aparecer também no teclado)
-$('#hero-stack').innerHTML = STACK.map((s, i) => {
+$('#hero-stack').innerHTML = STACK.map((s) => {
   const tip = `${s.name} · ${s.tags.join(', ')}`;
-  return `<li tabindex="0" title="${esc(tip)}" style="--i:${i}">${iconBox(s, 26, 'ibox-hero')}<span class="sr">${esc(tip)}</span></li>`;
+  return `<li tabindex="0" title="${esc(tip)}">${iconBox(s, 26, 'ibox-hero')}<span class="sr">${esc(tip)}</span></li>`;
 }).join('');
 
 // balde de tinta: materiais do 3D, independentes da stack e das habilidades
@@ -247,29 +247,101 @@ function hint() {
 }
 function status(text) { sbText.textContent = text; }
 
-/* capa sendo construída: a barra de status narra as ferramentas, como no programa, e a caixa Medidas
-   acompanha o Retângulo da foto. O desenho em si está no CSS (html.intro); no fim a classe sai,
-   para os efeitos de passar o mouse voltarem ao normal. */
-if (document.documentElement.classList.contains('intro')) {
-  const at = (ms, fn) => setTimeout(fn, ms);
-  status('Novo modelo: Portfólio.skp');
-  at(250, () => {
-    status('Retângulo: arraste até o canto oposto');
-    const t0 = performance.now();
-    const grow = (now) => {
-      const x = Math.min(1, (now - t0) / 800);
-      const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      const f = (v) => (v * e).toFixed(2).replace('.', ',');
-      vcb.textContent = `${f(0.52)} m × ${f(0.64)} m`;
-      if (x < 1) requestAnimationFrame(grow);
+/* capa montada ao abrir: as peças começam espalhadas (posições no CSS, html.intro) e dois cursores do programa
+   arrastam cada uma para o lugar com a ferramenta Mover. A barra de status narra o movimento e a caixa Medidas
+   mostra a distância de cada arraste. Rolar, clicar ou teclar durante a montagem a conclui na hora. */
+{
+  const root = document.documentElement;
+  if (root.classList.contains('intro') && scrollY > 40) root.classList.toggle('intro', false); // abriu no meio da página
+  if (root.classList.contains('intro')) {
+    const anims = [];
+    const cursors = [];
+    let done = false;
+    const track = (a) => { anims.push(a); return a; };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      root.classList.toggle('intro', false);
+      anims.forEach((a) => a.cancel());
+      cursors.forEach((c) => c.parentNode?.removeChild(c));
+      $$('.is-dragging').forEach((el) => el.classList.toggle('is-dragging', false));
+      status('Modelo pronto. Role para explorar.');
+      ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((t) => removeEventListener(t, finish));
     };
-    requestAnimationFrame(grow);
-  });
-  at(1050, () => status('Balde de tinta: aplicando a foto · Texto: Renata Pires'));
-  at(1600, () => status('Empurrar/Puxar: subindo os botões'));
-  at(1900, () => status(`Inserindo componentes: ${STACK.length} softwares da stack`));
-  at(2700, () => status('Modelo pronto. Role para explorar.'));
-  at(3000, () => document.documentElement.classList.remove('intro'));
+    ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, finish, { passive: true }));
+
+    const ARROW = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 2.5v16.8l4.4-4.3 2.8 6.5 2.8-1.2-2.8-6.4h6.2z" fill="COLOR" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    const MOVE = '<svg class="ic-move" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.3" fill="#fff" stroke="COLOR" stroke-width="1.2"/><path d="M10 4v12M4 10h12M10 4 8.2 5.8M10 4l1.8 1.8M10 16l-1.8-1.8M10 16l1.8-1.8M4 10l1.8-1.8M4 10l1.8 1.8M16 10l-1.8-1.8M16 10l-1.8 1.8" fill="none" stroke="COLOR" stroke-width="1.3" stroke-linecap="round"/></svg>';
+    function makeCursor(color, x, y) {
+      const c = document.createElement('div');
+      c.className = 'intro-cursor';
+      c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = (ARROW + MOVE).replaceAll('COLOR', color) + `<span class="ic-tag" style="background:${color};opacity:0"></span>`;
+      c.style.transform = `translate(${x}px, ${y}px)`;
+      c._x = x; c._y = y;
+      document.body.append(c);
+      cursors.push(c);
+      return c;
+    }
+    const EASE = 'cubic-bezier(.45, 0, .2, 1)';
+    const moveTo = (c, x, y, duration) => {
+      const a = track(c.animate([{ transform: `translate(${c._x}px, ${c._y}px)` }, { transform: `translate(${x}px, ${y}px)` }], { duration, easing: EASE, fill: 'forwards' }));
+      c._x = x; c._y = y;
+      return a.finished;
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const fadeIn = (el, delay = 0) => track(el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay, easing: EASE, fill: 'forwards' }));
+    const MM = 25.4 / 96;
+
+    // um arraste: o cursor vai até o meio da peça, pega, e leva até onde ela deve ficar
+    async function drag(c, el, label) {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      await moveTo(c, cx, cy, 360);
+      if (done) return;
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      const tag = $('.ic-tag', c);
+      c.classList.add('is-grab');
+      tag.textContent = `Mover · ${label}`;
+      tag.style.opacity = 1;
+      el.classList.add('is-dragging');
+      status(`Mover: ${label}`);
+      vcb.textContent = `${(Math.hypot(m.e, m.f) * MM / 10).toFixed(1).replace('.', ',')} cm`;
+      await Promise.all([
+        track(el.animate([{ transform: m.toString() }, { transform: 'none' }], { duration: 600, easing: EASE, fill: 'forwards' })).finished,
+        moveTo(c, cx - m.e, cy - m.f, 600),
+      ]);
+      c.classList.toggle('is-grab', false);
+      tag.style.opacity = 0;
+      el.classList.toggle('is-dragging', false);
+      await wait(60);
+    }
+
+    const blue = makeCursor('#2a6df4', innerWidth + 40, innerHeight * 0.75);
+    const terra = makeCursor('#b2603e', -40, innerHeight * 0.85);
+    status('Novo modelo: Portfólio.skp');
+    fadeIn($('.wl-win > .dlg-h'));
+
+    const one = (async () => {
+      await wait(150);
+      await drag(blue, $('.wl-photo'), 'foto da capa');
+      fadeIn($('.wl-tag'));
+      await drag(blue, $('.wl-cta'), 'botões');
+      await drag(blue, $('.wl-stack'), 'stack');
+      await moveTo(blue, innerWidth + 40, blue._y + 60, 500);
+    })();
+    const two = (async () => {
+      await wait(350);
+      await drag(terra, $('.wl-name span'), 'Renata');
+      await drag(terra, $('.wl-name em'), 'Pires');
+      fadeIn($('.wl-k'));
+      fadeIn($('.wl-role'), 120);
+      fadeIn($('.wl-lead'), 240);
+      await moveTo(terra, -40, terra._y + 80, 500);
+    })();
+    Promise.all([one, two]).then(() => setTimeout(finish, 350), finish);
+  }
 }
 
 /* ============================================================ escada da trajetória */
