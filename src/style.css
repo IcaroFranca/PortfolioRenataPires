@@ -664,6 +664,17 @@ div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
 }
 .vp-full:hover { background: #fff; }
 .vp-full.is-on { color: var(--ink); box-shadow: 0 2px 10px rgb(42 33 28 / .16); }
+.vp-tray { display: none; position: absolute; z-index: 7; right: 10px; top: 8px; background: rgb(255 255 255 / .9); border-color: var(--line); box-shadow: 0 2px 10px rgb(42 33 28 / .16); backdrop-filter: blur(6px); }
+.vp-tray .vt-arrow { transform-origin: 9.25px 12px; transition: transform .2s; }
+.vp-tray[aria-pressed="true"] .vt-arrow { transform: scaleX(-1); }
+.viewport.is-render .vp-tray { background: rgb(23 17 13 / .86); border-color: rgb(255 255 255 / .14); color: #e9dccd; }
+/* só no touch e só na tela cheia */
+@media (hover: none) {
+  .app.is-max .vp-tray { display: grid; }
+  .app.is-max .vfb { top: 60px; }
+  .app.is-max.tray-off .tray { display: none; }
+  .app.is-max.tray-off .workspace { grid-template-columns: 1fr; }
+}
 .viewport.is-render .vp-full { background: rgb(23 17 13 / .86); border-color: rgb(255 255 255 / .14); color: #e9dccd; }
 .app.is-max {
   position: fixed; inset: 0; z-index: 90;
@@ -694,6 +705,17 @@ html.app-max { overflow: hidden; }
   .app.is-max { display: flex; flex-direction: column; }
   .app.is-max .viewport { flex: 1; height: auto; min-height: 0; }
   .app.is-max .tray { max-height: 32dvh; overflow-y: auto; flex: none; }
+}
+/* celular deitado na tela cheia: painel na lateral direita, como no desktop, para o 3D ter a altura toda */
+@media (max-width: 760px) and (orientation: landscape) {
+  .app.is-max { display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: auto minmax(0, 1fr); }
+  .app.is-max .toolbar { grid-column: 1 / -1; }
+  .app.is-max .viewport { grid-column: 1; grid-row: 2; height: auto; min-height: 0; }
+  .app.is-max .tray { grid-column: 2; grid-row: 2; max-height: none; border-top: 0; border-left: 1px solid var(--line); overflow-y: auto; }
+  .app.is-max.tray-off { grid-template-columns: minmax(0, 1fr); }
+  /* luzes do render: coluna estreita à esquerda, rolando por dentro se a tela for baixa */
+  .app.is-max .lightmix { right: auto; width: 240px; grid-template-columns: 1fr; max-height: calc(100% - 60px); overflow-y: auto; }
+  .app.is-max .lightmix .lm-title, .app.is-max .lightmix .lm-slider { grid-column: auto; }
 }
 
 /* =========================================================== dicas (tooltips) */

@@ -410,6 +410,16 @@ $('.toolbar').addEventListener('click', (e) => {
   if (act === 'render') setMode(api?.mode === 'render' ? 'sketch' : 'render');
 });
 $('.vp-full').addEventListener('click', () => toggleFull());
+// tela cheia no celular: botão no canto superior direito recolhe a barra lateral e o 3D ocupa o espaço
+const trayBtn = $('.vp-tray');
+function setTray(off) {
+  appEl.classList.toggle('tray-off', off);
+  trayBtn.setAttribute('aria-pressed', String(off));
+  trayBtn.dataset.tip = off ? 'Mostrar o painel' : 'Recolher o painel';
+  trayBtn.removeAttribute('title');
+  $('span', trayBtn).textContent = trayBtn.dataset.tip;
+}
+trayBtn.addEventListener('click', () => setTray(!appEl.classList.contains('tray-off')));
 // painel de luzes do render: recolhe para uma barrinha e abre de novo
 {
   const mix = $('#lightmix');
@@ -443,6 +453,7 @@ function syncFull(on) {
   $('span', fullBtn).textContent = on ? 'Sair da tela cheia' : 'Tela cheia';
   if (on) status(touchUI ? 'Tela cheia: toque no botão do canto para sair.' : 'Tela cheia: aperte Esc ou F para sair.');
   if (touchUI) showHint(on ? HINT_FULL : HINT_INLINE);
+  if (!on) setTray(false); // fora da tela cheia o painel sempre aparece
 }
 async function toggleFull(force) {
   const on = force ?? !isFull();
