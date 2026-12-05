@@ -296,20 +296,6 @@ p { margin: 0; }
 .g1 { left: -5px; top: -5px; } .g2 { right: -5px; top: -5px; } .g3 { left: -5px; bottom: -5px; } .g4 { right: -5px; bottom: -5px; }
 .wl-tag { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 13px; font-weight: 600; }
 .wl-tag span { font-weight: 500; font-size: 12px; color: #fff; background: var(--sel); padding: 2px 8px; border-radius: 4px; }
-/* a capa deixa de estar selecionada quando outra entidade é clicada */
-.wl-photo .sel-box, .wl-tag { transition: border-color .2s, opacity .2s; }
-.wl-photo.is-off .sel-box { border-color: transparent; }
-.wl-photo.is-off .grip, .wl-photo.is-off .wl-tag { opacity: 0; }
-/* caixa de seleção que acompanha a entidade clicada na página */
-.page-sel { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; border: 1.5px solid var(--sel); opacity: 0; transition: opacity .15s; }
-.page-sel.on { opacity: 1; }
-.page-sel .grip { position: absolute; }
-.ps-tag { position: absolute; left: -1.5px; top: calc(100% + 6px); display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink); background: rgb(246 242 237 / .92); padding: 2px 6px 2px 0; border-radius: 4px; }
-.ps-tag span { font-weight: 500; font-size: 12px; color: #fff; background: var(--sel); padding: 2px 8px; border-radius: 4px; }
-/* nome comprido quebra a linha em vez de ser cortado */
-.ps-tag { align-items: flex-start; white-space: normal; width: max-content; max-width: min(380px, calc(100vw - 16px)); }
-.ps-tag span { flex: none; }
-.ps-tag b { min-width: 0; line-height: 1.4; padding-top: 1px; }
 
 
 @media (max-width: 760px) {
