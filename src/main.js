@@ -15,6 +15,7 @@ const ICONS = {
   cube: '<path d="M24 6 40 15v18L24 42 8 33V15z"/><path d="M8 15l16 9 16-9M24 24v18"/>',
   bulb: '<path d="M24 4v6M14 10l3 4M34 10l-3 4"/><path d="M16 18h16l-3 12H19z"/><path d="M20 30v6h8v-6M21 40h6"/>',
   ruler: '<path d="M6 34 34 6l8 8-28 28z"/><path d="M14 26l3 3M18 22l4 4M22 18l3 3M26 14l4 4M30 10l3 3"/>',
+  spark: '<path d="M22 8c1.4 9.4 6.6 14.6 16 16-9.4 1.4-14.6 6.6-16 16-1.4-9.4-6.6-14.6-16-16 9.4-1.4 14.6-6.6 16-16z"/><path d="M38 5v8M34 9h8"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
@@ -26,15 +27,6 @@ const icon = (k) => `<svg viewBox="0 0 48 48" width="44" height="44" fill="none"
   $('#stat-anos').textContent = `${anos} ${anos === 1 ? 'ano' : 'anos'}`;
 }
 
-$('#components').innerHTML = AREAS.map((a) => `
-  <article class="comp">
-    <div class="comp-thumb">${icon(a.icon)}</div>
-    <div class="comp-body">
-      <h3>${esc(a.title)}</h3>
-      <p class="comp-tool">${esc(a.tool)}</p>
-      <p>${esc(a.text)}</p>
-    </div>
-  </article>`).join('');
 
 
 
@@ -61,6 +53,21 @@ const STACK = SKILLS.filter((s) => s.group);
 $('#stat-stack').textContent = STACK.length;
 const SOFT = SKILLS.filter((s) => !s.group);
 const iconBox = (s, size, cls = '') => `<span class="ibox${s.icon?.line ? ' is-line' : ''}${s.icon?.img && s.icon?.wide ? ' is-wide' : ''} ${cls}"${s.icon?.color ? ` style="--brand:${s.icon.color}"` : ''}>${skillIcon(s, size)}</span>`;
+
+// o que eu faço: uma frente por cartão, numerada como componente, com os logotipos dos softwares
+$('#components').innerHTML = AREAS.map((a, i) => `
+  <article class="comp">
+    <header class="comp-h">
+      <span class="comp-thumb">${icon(a.icon)}</span>
+      <span class="comp-n">${String(i + 1).padStart(2, '0')}</span>
+      ${a.badge ? `<span class="comp-badge">${esc(a.badge)}</span>` : ''}
+    </header>
+    <h3>${esc(a.title)}</h3>
+    <p class="comp-text">${esc(a.text)}</p>
+    <ul class="comp-tools" aria-label="Softwares">${a.tools.map((id) => SKILLS.find((k) => k.id === id)).filter(Boolean).map((k) => `
+      <li>${iconBox(k, 14, 'ibox-xs')}${esc(k.name)}</li>`).join('')}
+    </ul>
+  </article>`).join('');
 
 // stack agrupada por etapa (como a stack de um dev)
 const groups = [...new Set(STACK.map((s) => s.group))];

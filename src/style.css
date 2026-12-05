@@ -335,15 +335,23 @@ main { counter-reset: sec; }
 }
 
 /* componentes */
-.components { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 40px); margin-top: 44px; }
-.comp { border-top: 2px solid var(--ink); padding-top: 20px; }
-.comp-thumb { color: var(--terra); margin-bottom: 16px; }
-.comp-thumb svg { width: 40px; height: 40px; }
-.comp-body { display: grid; gap: 8px; }
-.comp h3 { font-family: var(--serif); font-size: 26px; }
-.comp-tool { font-size: 13px; color: var(--terra); font-weight: 500; }
-.comp-body p:last-child { color: var(--ink-2); }
-@media (max-width: 900px) { .components { grid-template-columns: 1fr; } }
+.components { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 2.6vw, 36px); margin-top: 44px; }
+/* cada frente é um componente: linha grossa em cima que fica azul (selecionada) ao passar o mouse */
+.comp { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; border-top: 2px solid var(--ink); padding-top: 20px; transition: border-color .2s; }
+.comp::before { content: ''; position: absolute; left: 0; top: -5px; width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid var(--sel); background: #fff; opacity: 0; transition: opacity .2s; }
+.comp:hover { border-top-color: var(--sel); }
+.comp:hover::before { opacity: 1; }
+.comp-h { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.comp-thumb { color: var(--terra); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; background: rgb(178 96 62 / .08); border: 1px solid rgb(178 96 62 / .18); flex: none; }
+.comp-thumb svg { width: 32px; height: 32px; }
+.comp-n { font-family: var(--serif); font-size: 15px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.comp-badge { margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 4px; background: var(--sel); color: #fff; font-weight: 500; }
+.comp h3 { font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); line-height: 1.15; }
+.comp-text { color: var(--ink-2); margin-top: 10px; }
+.comp-tools { align-self: start; list-style: none; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.comp-tools li { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: var(--ink); }
+@media (max-width: 1100px) { .components { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 44px; } }
+@media (max-width: 640px) { .components { grid-template-columns: 1fr; row-gap: 36px; } }
 
 /* fotos: retrato 4:5, cantos discretos, sem moldura nem sombra */
 .photo { margin: 0; }

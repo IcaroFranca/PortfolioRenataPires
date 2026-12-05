@@ -10,27 +10,36 @@ export const PROFILE = {
   since: '2022-02', // primeiro mês com projetos (Carol Santana Interiores)
 };
 
+// tools: ids da stack (SKILLS) usados em cada frente; aparecem com o logotipo.
 export const AREAS = [
   {
     id: 'promob',
     title: 'Projetos 3D',
-    tool: 'SketchUp · Promob · V-Ray · Enscape',
+    tools: ['sketchup', 'promob', 'vray', 'enscape'],
     text: 'Modelo o ambiente inteiro em 3D, com móveis, acabamentos e cores, e faço o render para o cliente ver o espaço pronto antes da obra começar.',
     icon: 'cube',
   },
   {
     id: 'luz',
     title: 'Projeto luminotécnico',
-    tool: 'AutoCAD',
+    tools: ['autocad'],
     text: 'Distribuo os pontos de luz, escolho o tipo de luminária e defino a temperatura de cor de cada ambiente.',
     icon: 'bulb',
   },
   {
     id: 'exec',
     title: 'Projetos executivos',
-    tool: 'AutoCAD',
+    tools: ['autocad'],
     text: 'Detalho o projeto com vistas, cotas e especificações para a marcenaria e a obra executarem do jeito que foi desenhado.',
     icon: 'ruler',
+  },
+  {
+    id: 'ia',
+    title: 'IA integrada',
+    tools: ['claude', 'codex'],
+    text: 'Conecto o Claude e o Codex às minhas ferramentas por MCP para automatizar tarefas repetitivas e sobrar mais tempo para o projeto.',
+    icon: 'spark',
+    badge: 'Novo',
   },
 ];
 
