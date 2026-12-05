@@ -245,11 +245,12 @@ export function createScene(host, { onHover, onSelect, onProgress, onPaint }) {
   part(lumi, new THREE.CylinderGeometry(0.17, 0.22, 0.26, 36, 1, true), [1.85, 1.5, -1.55], linen, { cast: false });
   const bulbB = part(lumi, new THREE.SphereGeometry(0.04, 16, 12), [1.85, 1.45, -1.55], null, { noPaint: true, special: 'bulb', cast: false });
 
-  // vaso com planta
-  const vaso = entity('Vaso com planta', 'Ø 0,40 m × 1,25 m');
+  // vaso e planta, cada um uma entidade
+  const vaso = entity('Vaso', 'Ø 0,40 m × 0,42 m');
   part(vaso, new THREE.CylinderGeometry(0.2, 0.16, 0.42, 24), [-1.95, 0.21, -1.45], terracotta);
-  part(vaso, new THREE.IcosahedronGeometry(0.42, 0), [-1.95, 0.85, -1.45], sage, { rot: [0.3, 0.6, 0] });
-  part(vaso, new THREE.IcosahedronGeometry(0.26, 0), [-1.85, 1.2, -1.35], sage, { rot: [0.9, 0.1, 0.4] });
+  const planta = entity('Planta', 'Ø 0,84 m × 1,03 m');
+  part(planta, new THREE.IcosahedronGeometry(0.42, 0), [-1.95, 0.85, -1.45], sage, { rot: [0.3, 0.6, 0] });
+  part(planta, new THREE.IcosahedronGeometry(0.26, 0), [-1.85, 1.2, -1.35], sage, { rot: [0.9, 0.1, 0.4] });
 
   // prateleira e livros na parede lateral
   const prat = entity('Prateleira', '1,40 m');
