@@ -30,7 +30,7 @@ SECTIONS = [
         ('p', 'Analista de projetos e estudante de Arquitetura e Urbanismo, com experiência desde 2022 em '
               'projetos arquitetônicos, projetos executivos, projetos de interiores e modelagem 3D. Atuação em '
               'projeto luminotécnico e detalhamento no AutoCAD, modelagem de ambientes e móveis planejados no '
-              'SketchUp e no Promob e renderização no V-Ray e no Enscape. Uso avançado de IA desde 12/2026: '
+              'SketchUp e no Promob, modelagem BIM no Revit e renderização no V-Ray e no Enscape. Uso avançado de IA desde 12/2026: '
               'Claude e Codex integrados às ferramentas de projeto via MCP para agilizar tarefas repetitivas.'),
     ]),
     ('EXPERIÊNCIA PROFISSIONAL', [

@@ -15,7 +15,7 @@ export const AREAS = [
   {
     id: 'promob',
     title: 'Projetos 3D',
-    tools: ['sketchup', 'promob', 'vray', 'enscape'],
+    tools: ['sketchup', 'promob', 'revit', 'vray', 'enscape'],
     text: 'Modelo o ambiente inteiro em 3D, com móveis, acabamentos e cores, e faço o render para o cliente ver o espaço pronto antes da obra começar.',
     icon: 'cube',
   },
@@ -29,7 +29,7 @@ export const AREAS = [
   {
     id: 'exec',
     title: 'Projetos executivos',
-    tools: ['autocad'],
+    tools: ['autocad', 'revit'],
     text: 'Detalho o projeto com vistas, cotas e especificações para a marcenaria e a obra executarem do jeito que foi desenhado.',
     icon: 'ruler',
   },
@@ -126,7 +126,7 @@ export const SKILLS = [
     icon: { img: '/img/logos/promob.webp', wide: true, color: '#1a1a1a', tile: 'soft' },
   },
   {
-    id: 'revit', name: 'Revit', group: 'BIM', tags: ['BIM', 'Projeto integrado'], kind: 'Software · BIM',
+    id: 'revit', name: 'Revit', group: 'Modelagem BIM', tags: ['BIM', 'Projeto integrado'], kind: 'Software · BIM',
     back: 'Projeto em BIM: planta, modelo 3D e documentação num programa só',
     icon: REVIT,
   },
