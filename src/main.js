@@ -53,7 +53,7 @@ function skillIcon(s, size = 40) {
 const STACK = SKILLS.filter((s) => s.group);
 $('#stat-stack').textContent = STACK.length;
 const SOFT = SKILLS.filter((s) => !s.group);
-const iconBox = (s, size, cls = '') => `<span class="ibox${s.icon?.line ? ' is-line' : ''}${s.icon?.img && s.icon?.wide ? ' is-wide' : ''} ${cls}"${s.icon?.color ? ` style="--brand:${s.icon.color}"` : ''}>${skillIcon(s, size)}</span>`;
+const iconBox = (s, size, cls = '') => `<span class="ibox${s.icon?.line ? ' is-line' : ''}${s.icon?.img && s.icon?.wide ? ' is-wide' : ''}${s.icon?.tile ? ` is-tile is-${s.icon.tile}` : ''} ${cls}"${s.icon?.color ? ` style="--brand:${s.icon.color}"` : ''}>${skillIcon(s, size)}</span>`;
 
 // o que eu faço: uma frente por cartão, numerada como componente, com os logotipos dos softwares
 $('#components').innerHTML = AREAS.map((a, i) => `

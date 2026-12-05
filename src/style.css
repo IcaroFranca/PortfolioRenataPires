@@ -581,6 +581,13 @@ main { counter-reset: sec; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-wide img { height: auto; border-radius: 0; }
 /* os de traço afinam um pouco, senão ficam pesados no tamanho grande */
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-line svg { stroke-width: 1.15; }
+/* placas: o Promob mantém a placa clara (o logo é texto); Claude e Codex ganham placa na cor da marca com o ícone branco */
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-tile { border-radius: 12px; }
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-soft { background: color-mix(in srgb, var(--brand) 8%, #fff); }
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-soft img { width: 82%; }
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid { background: var(--brand); }
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid svg { width: 56%; height: 56%; }
+:is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid svg path { fill: #fff; }
 
 /* acabamentos, só com CSS (as mesmas cores viram textura no 3D) */
 .f-wood { background: repeating-linear-gradient(92deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 9px), repeating-radial-gradient(ellipse 160% 18% at 30% 120%, #b98b5e 0 6px, #a77a4f 6px 11px, #c29668 11px 15px), #b58556; }
