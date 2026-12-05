@@ -30,15 +30,15 @@ SECTIONS = [
         ('p', 'Analista de projetos e estudante de Arquitetura e Urbanismo, com experiência desde 2022 em '
               'projetos arquitetônicos, projetos executivos, projetos de interiores e modelagem 3D. Atuação em '
               'projeto luminotécnico e detalhamento no AutoCAD, modelagem de ambientes e móveis planejados no '
-              'SketchUp e no Promob e renderização no V-Ray e no Enscape. Perfil com boa comunicação, trabalho '
-              'em equipe, proatividade e resiliência. Sempre atualizada, usa IA (Claude e Codex via MCP) integrada às ferramentas de projeto.'),
+              'SketchUp e no Promob e renderização no V-Ray e no Enscape. Desde 12/2026, testa o Claude e o Codex '
+              'integrados às ferramentas de projeto via MCP para agilizar tarefas repetitivas.'),
     ]),
     ('EXPERIÊNCIA PROFISSIONAL', [
         ('job', 'Analista de Projetos', 'Flexibase', '', '06/2024 – Atual', [
             'Desenvolvimento de projetos arquitetônicos.',
             'Elaboração de projetos executivos.',
             'Modelagem e apresentação de projetos 3D.',
-            'Integração de IA (Claude e Codex via MCP) às ferramentas de projeto.',
+            'Testes de IA (Claude e Codex via MCP) integrada às ferramentas de projeto.',
         ]),
         ('job', 'Estagiária de Arquitetura', 'Flexibase', '', '06/2024 – 12/2024', [
             'Apoio no desenvolvimento de projetos arquitetônicos, executivos e 3D.',
