@@ -95,29 +95,6 @@ $('#soft').innerHTML = SOFT.map((s) => `
     <div><p class="soft-name">${esc(s.name)}</p><p class="soft-text">${esc(s.back)}</p></div>
   </li>`).join('');
 
-// a stack se "instala" quando entra na tela, uma extensão por vez, com o andamento na barra de status
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  const stackEl = $('#stack');
-  const softEl = $('#soft');
-  const exts = $$('.ext', stackEl);
-  exts.forEach((el, k) => el.style.setProperty('--k', k));
-  // o nome do grupo aparece junto com a primeira extensão dele
-  $$('.stack-group', stackEl).forEach((g) => g.style.setProperty('--k', exts.indexOf($('.ext', g))));
-  $$('.soft-card', softEl).forEach((el, k) => el.style.setProperty('--k', k));
-  stackEl.classList.add('is-anim');
-  softEl.classList.add('is-anim');
-  const reveal = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    reveal.unobserve(e.target);
-    e.target.classList.add('is-on');
-    if (e.target !== stackEl) return;
-    exts.forEach((el, k) => setTimeout(() => status(`Instalando ${$('.ext-name', el).textContent}… (${k + 1} de ${exts.length})`), k * 140));
-    setTimeout(() => status(`${exts.length} extensões instaladas.`), exts.length * 140 + 400);
-  }), { rootMargin: '0px 0px -15% 0px' });
-  reveal.observe(stackEl);
-  reveal.observe(softEl);
-}
-
 // stack na capa: só os ícones; a dica mostra o nome e onde ela usa (tabindex para aparecer também no teclado)
 $('#hero-stack').innerHTML = STACK.map((s) => {
   const tip = `${s.name} · ${s.tags.join(', ')}`;
@@ -159,124 +136,143 @@ $('#contact').innerHTML = CONTACT.map((c) => {
   return `<li><a class="ct-row${c.download ? ' is-dl' : ''}" href="${esc(c.href)}"${ext}${dl}>${inner}<span class="ct-go" aria-hidden="true">${c.download ? '↓' : '↗'}</span></a></li>`;
 }).join('');
 
-/* entrada do Sobre, de O que eu faço e do Contato (a stack tem a dela, a escada é desenhada pela rolagem).
-   Cada bloco ganha .is-anim e, ao aparecer, .is-on; terminada a entrada, as duas saem, para os
-   efeitos de passar o mouse voltarem a responder na hora. */
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  const setVar = (el, name, v) => el.style.setProperty(name, v);
-  const blocks = [];
-  const add = (el, total, onShow) => { if (el) { el.classList.add('is-anim'); blocks.push({ el, total, onShow }); } };
+/* animações guiadas pela rolagem, como a escada: cada peça tem um progresso --t (0 a 1) calculado pela posição
+   dela na tela; descer avança, subir desfaz. O CSS (html.scrub) desenha cada estado a partir de --t: linhas
+   traçadas, ícones que entram com um pulo, textos que sobem, fotos que abrem. Sem movimento reduzido, nada disso
+   liga e tudo aparece pronto. */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('scrub');
+  const items = [];
+  // el: a peça; delay: px a mais de rolagem antes de começar (para peças lado a lado não andarem juntas);
+  // span: quanto da altura da tela a peça leva para completar; on: chamado com o progresso a cada quadro
+  // start: em que altura da tela (fração, de cima) o topo da peça está quando ela começa
+  const add = (el, { delay = 0, span = 0.32, start = 0.92, on } = {}) => { if (el) items.push({ el, delay, span, start, on, top: 0, t: -1, shown: 0 }); };
+  const rowDelay = (el, i) => i * 46;
 
-  // Sobre: a foto começa pequena e um cursor a estica até o tamanho dela com a ferramenta Escala; o texto sobe junto
+  // Sobre: a foto é ajustada com a Escala, o texto sobe, a régua dos números é traçada e os valores contam
   const sobre = $('.sobre-grid');
-  $$('.lead, .sobre-body p', sobre).forEach((p, i) => { p.dataset.rise = ''; setVar(p, '--d', 250 + i * 120); });
+  const photo = $('.photo-sobre', sobre);
+  const sobreImg = $('img', photo);
+  if (sobreImg) sobreImg.loading = 'eager'; // não aparecer vazia enquanto é ajustada
   const SMALL = 0.38;
-  // a foto já começa a carregar, para não aparecer vazia enquanto é ajustada
-  const sobreImg = $('.photo-sobre img', sobre);
-  if (sobreImg) sobreImg.loading = 'eager';
-  async function scalePhoto() {
-    const fig = $('.photo-sobre', sobre);
-    const r = fig.getBoundingClientRect();
-    const x0 = r.left + scrollX;
-    const y0 = r.top + scrollY;
-    const w0 = r.width;
-    const h0 = r.height;
-    const w1 = w0 / SMALL;
-    const h1 = h0 / SMALL;
-    const EASE = 'cubic-bezier(.45, 0, .2, 1)';
-    // caixa de seleção com as alças, do tamanho da foto; a alça do canto de baixo é a que o cursor puxa
-    const box = document.createElement('div');
-    box.className = 'scale-box';
-    box.setAttribute('aria-hidden', 'true');
-    box.innerHTML = '<i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i>';
-    Object.assign(box.style, { left: `${x0}px`, top: `${y0}px`, width: `${w0}px`, height: `${h0}px` });
-    const cur = document.createElement('div');
-    cur.className = 'scale-cursor';
-    cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 2.5v16.8l4.4-4.3 2.8 6.5 2.8-1.2-2.8-6.4h6.2z" fill="#2a211c" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>'
-      + '<svg class="ic-move" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.3" fill="#fff" stroke="#2a6df4" stroke-width="1.2"/><path d="M5.5 14.5l9-9M5.5 14.5v-3.6M5.5 14.5h3.6M14.5 5.5h-3.6M14.5 5.5v3.6" fill="none" stroke="#2a6df4" stroke-width="1.3" stroke-linecap="round"/></svg>';
-    document.body.append(box, cur);
-    const at = (x, y) => `translate(${x}px, ${y}px)`;
-    const sx = x0 + w1 * 0.75;
-    const sy = y0 + h1 + 60;
-    cur.style.transform = at(sx, sy);
-    // o cursor chega na alça do canto, pega e puxa até o tamanho certo
-    await cur.animate([{ transform: at(sx, sy) }, { transform: at(x0 + w0, y0 + h0) }], { duration: 500, easing: EASE, fill: 'forwards' }).finished;
-    cur.classList.add('is-grab');
-    status('Escala: arraste a alça do canto para ajustar a foto');
-    const t0 = performance.now();
-    const pct = (now) => {
-      const k = Math.min(1, (now - t0) / 1200);
-      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; // mesma curva do arraste, aproximada
-      vcb.textContent = `${Math.round((SMALL + (1 - SMALL) * e) * 100)}%`;
-      if (k < 1) requestAnimationFrame(pct);
-    };
-    requestAnimationFrame(pct);
-    const grow = fig.animate([{ transform: `scale(${SMALL})` }, { transform: 'none' }], { duration: 1200, easing: EASE, fill: 'forwards' });
-    await Promise.all([
-      grow.finished,
-      box.animate([{ width: `${w0}px`, height: `${h0}px` }, { width: `${w1}px`, height: `${h1}px` }], { duration: 1200, easing: EASE, fill: 'forwards' }).finished,
-      cur.animate([{ transform: at(x0 + w0, y0 + h0) }, { transform: at(x0 + w1, y0 + h1) }], { duration: 1200, easing: EASE, fill: 'forwards' }).finished,
-    ]);
-    cur.classList.remove('is-grab');
-    vcb.textContent = '100%';
-    status('Escala: foto no tamanho certo');
-    // a foto fica no lugar; a caixa some e o cursor sai
-    sobre.classList.remove('is-anim', 'is-on');
-    grow.cancel();
-    await Promise.all([
-      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished,
-      cur.animate([{ transform: at(x0 + w1, y0 + h1) }, { transform: at(x0 + w1 + 80, y0 + h1 + 140) }, ], { duration: 450, easing: EASE, fill: 'forwards' }).finished,
-    ]);
-    box.parentNode?.removeChild(box);
-    cur.parentNode?.removeChild(cur);
-  }
-  add(sobre, 6000, () => { scalePhoto(); });
-
-  // números: a régua é traçada e os valores contam até o número final
-  const stats = $('.stats');
-  $$('div', stats).forEach((d, k) => setVar(d, '--k', k));
-  add(stats, 1600, () => $$('dd', stats).forEach((dd, k) => {
-    const m = dd.textContent.match(/^(\d+)(.*)$/);
-    if (!m) return;
-    const end = +m[1];
-    const start = end > 1000 ? end - 5 : 0; // ano conta a partir de alguns anos antes
-    const t0 = performance.now() + k * 150 + 200;
-    const step = (now) => {
-      const x = Math.min(1, Math.max(0, (now - t0) / 900));
-      dd.textContent = `${Math.round(start + (end - start) * (1 - Math.pow(1 - x, 3)))}${m[2]}`;
-      if (x < 1) requestAnimationFrame(step);
-    };
-    dd.textContent = `${start}${m[2]}`;
-    requestAnimationFrame(step);
-  }));
-
-  // O que eu faço: um componente por vez
-  const comps = $('#components');
-  $$('.comp', comps).forEach((c, k) => {
-    setVar(c, '--k', k);
-    $$('.comp-tools li', c).forEach((li, t) => setVar(li, '--t', t));
+  const box = document.createElement('div');
+  box.className = 'scale-box';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i>';
+  const cur = document.createElement('div');
+  cur.className = 'scale-cursor';
+  cur.setAttribute('aria-hidden', 'true');
+  cur.innerHTML = '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 2.5v16.8l4.4-4.3 2.8 6.5 2.8-1.2-2.8-6.4h6.2z" fill="#2a211c" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+    + '<svg class="ic-move" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.3" fill="#fff" stroke="#2a6df4" stroke-width="1.2"/><path d="M5.5 14.5l9-9M5.5 14.5v-3.6M5.5 14.5h3.6M14.5 5.5h-3.6M14.5 5.5v3.6" fill="none" stroke="#2a6df4" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  document.body.append(box, cur);
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  // a foto só começa a crescer quando, ainda pequena, já está inteira na tela, e termina quando cabe inteira:
+  // assim a alça do canto (e o cursor nela) fica à vista o tempo todo
+  add(photo, {
+    start: 0.66,
+    span: 0.42,
+    on(t) {
+      // até 15% o cursor chega na alça; daí até 100% ele puxa e a foto cresce
+      const k = ease(Math.min(1, Math.max(0, (t - 0.15) / 0.85)));
+      photo.style.scale = String(SMALL + (1 - SMALL) * k);
+      const r = photo.getBoundingClientRect();
+      const active = t > 0.001 && t < 0.999;
+      box.style.display = cur.style.display = active ? 'block' : 'none';
+      if (!active) return;
+      Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      const arrive = Math.min(1, t / 0.15);
+      const cx = r.right + (1 - arrive) * 60;
+      const cy = r.bottom + (1 - arrive) * 120;
+      cur.style.transform = `translate(${cx}px, ${cy}px)`;
+      cur.classList.toggle('is-grab', t > 0.15);
+      vcb.textContent = `${Math.round((SMALL + (1 - SMALL) * k) * 100)}%`;
+      status(t > 0.15 ? 'Escala: arraste a alça do canto para ajustar a foto' : 'Escala: pegue a alça do canto');
+    },
   });
-  add(comps, 2200);
+  $$('.lead, .sobre-body p', sobre).forEach((p) => { p.classList.add('scrub-rise'); add(p, { delay: 80 }); });
+  const stats = $('.stats');
+  $$('div', stats).forEach((d, i) => d.style.setProperty('--i', i));
+  const counts = $$('dd', stats).map((dd) => {
+    const m = dd.textContent.match(/^(\d+)(.*)$/);
+    return m && { dd, end: +m[1], start: +m[1] > 1000 ? +m[1] - 5 : 0, rest: m[2] };
+  }).filter(Boolean);
+  add(stats, {
+    on(t) {
+      counts.forEach((c, i) => {
+        const k = Math.min(1, Math.max(0, (t - 0.15 - i * 0.1) / 0.5));
+        c.dd.textContent = `${Math.round(c.start + (c.end - c.start) * (1 - Math.pow(1 - k, 3)))}${c.rest}`;
+      });
+    },
+  });
+
+  // O que eu faço: um componente de cada vez, com os softwares aparecendo um a um
+  $$('#components .comp').forEach((c, i) => {
+    $$('.comp-tools li', c).forEach((li, j) => li.style.setProperty('--i', j));
+    add(c, { delay: rowDelay(c, i % 4), span: 0.4 });
+  });
+
+  // Stack: cada extensão é instalada (e desinstalada ao subir), com o andamento na barra de status
+  const exts = $$('#stack .ext');
+  exts.forEach((el) => {
+    const name = $('.ext-name', el).textContent;
+    let was = 0;
+    add(el, {
+      span: 0.22,
+      on(t) {
+        if (t >= 0.5 && was < 0.5) status(`Instalando ${name}… (${exts.indexOf(el) + 1} de ${exts.length})`);
+        if (t < 0.5 && was >= 0.5) status(`Desinstalando ${name}…`);
+        was = t;
+      },
+    });
+  });
+  // o nome do grupo acompanha a primeira extensão dele
+  $$('#stack .stack-group').forEach((g) => {
+    const first = items.find((it) => it.el === $('.ext', g));
+    if (first) { const prev = first.on; first.on = (t) => { g.style.setProperty('--t', t.toFixed(3)); prev?.(t); }; }
+  });
+  $$('#soft .soft-card').forEach((c, i) => add(c, { delay: rowDelay(c, i % 4) }));
 
   // Contato: a foto abre, o convite sobe e as formas de contato entram uma a uma
-  const contato = $('.contato');
-  setVar($('.photo', contato), '--d', 0);
-  $$('.contato-text > *', contato).forEach((el, i) => { el.dataset.rise = ''; setVar(el, '--d', 150 + i * 150); });
-  add(contato, 1800);
-  const contactList = $('#contact');
-  $$('li', contactList).forEach((li, k) => setVar(li, '--k', k));
-  add(contactList, 1600);
+  add($('.photo-contato'), { span: 0.45 });
+  $$('.contato-text > *').forEach((el, i) => { el.classList.add('scrub-rise'); add(el, { delay: i * 40 }); });
+  $$('#contact li').forEach((li) => add(li, { span: 0.25 }));
 
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const b = blocks.find((x) => x.el === e.target);
-    e.target.classList.add('is-on');
-    b.onShow?.();
-    setTimeout(() => e.target.classList.remove('is-anim', 'is-on'), b.total);
-  }), { rootMargin: '0px 0px -12% 0px' });
-  blocks.forEach((b) => io.observe(b.el));
+  // posição de cada peça na página (medida sem os deslocamentos do efeito) e o laço que persegue o alvo
+  function measure() {
+    items.forEach((it) => it.el.style.setProperty('--t', '1'));
+    photo.style.scale = '';
+    items.forEach((it) => { it.top = it.el.getBoundingClientRect().top + scrollY; });
+    items.forEach((it) => { it.el.style.setProperty('--t', it.shown.toFixed(3)); it.t = -1; }); // reaplica no próximo quadro
+  }
+  let raf = 0;
+  function tick() {
+    raf = 0;
+    const vh = innerHeight;
+    let moving = false;
+    items.forEach((it) => {
+      const target = Math.min(1, Math.max(0, (vh * it.start - (it.top - scrollY) - it.delay) / (vh * it.span)));
+      let s = it.shown + (target - it.shown) * 0.2;
+      if (Math.abs(target - s) < 0.002) s = target;
+      else moving = true;
+      if (s !== it.t) {
+        it.t = s;
+        it.shown = s;
+        it.el.style.setProperty('--t', s.toFixed(3));
+        it.on?.(s);
+      }
+    });
+    if (moving) raf = requestAnimationFrame(tick);
+  }
+  const queue = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  // começa já com o estado certo para onde a página abriu (sem animar o que está acima da tela)
+  requestAnimationFrame(() => {
+    measure();
+    items.forEach((it) => { it.shown = Math.min(1, Math.max(0, (innerHeight * it.start - (it.top - scrollY) - it.delay) / (innerHeight * it.span))); });
+    tick();
+  });
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', () => { measure(); queue(); });
+  new ResizeObserver(() => { measure(); queue(); }).observe(document.body);
 }
 
 $('#mini-swatches').innerHTML = MATERIALS.map((m) => `
@@ -307,12 +303,56 @@ function hint() {
 }
 function status(text) { sbText.textContent = text; }
 
+/* depois da montagem, a capa também responde à rolagem: ao descer, cada peça sai de lado (para a borda de onde
+   veio) quando chega perto do topo da tela; ao subir, volta para o lugar. Usa translate/rotate, que não brigam
+   com o efeito de passar o mouse dos ícones (feito com transform). */
+let heroScrubOn = false;
+function heroScrub() {
+  if (heroScrubOn || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  heroScrubOn = true;
+  const parts = [];
+  const add = (el, side, rot) => { if (el) parts.push({ el, side, rot }); };
+  add($('.wl-photo'), 'right', 6);
+  add($('.wl-name span'), 'left', -6);
+  add($('.wl-name em'), 'left', 5);
+  $$('.wl-cta .btn').forEach((b, i) => add(b, i ? 'right' : 'left', i ? 5 : -5));
+  $$('#hero-stack li').forEach((li, i) => add(li, i % 2 ? 'right' : 'left', ((i % 3) - 1) * 9));
+  function measure() {
+    const W = innerWidth;
+    parts.forEach((p) => {
+      p.el.style.translate = '';
+      p.el.style.rotate = '';
+      const r = p.el.getBoundingClientRect();
+      p.top = r.top + scrollY;
+      p.dx = p.side === 'right' ? W - r.left + 60 : -(r.right + 60);
+    });
+  }
+  let raf = 0;
+  function apply() {
+    raf = 0;
+    const H = innerHeight;
+    parts.forEach((p) => {
+      // começa a sair quando o topo da peça passa de 1/4 da tela, e some de vez 35% de tela depois
+      const k = Math.min(1, Math.max(0, (scrollY - (p.top - H * 0.25)) / (H * 0.35)));
+      const e = k * k;
+      p.el.style.translate = e ? `${(p.dx * e).toFixed(1)}px 0` : '';
+      p.el.style.rotate = e ? `${(p.rot * e).toFixed(2)}deg` : '';
+    });
+  }
+  const queue = () => { if (!raf) raf = requestAnimationFrame(apply); };
+  measure();
+  apply();
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', () => { measure(); queue(); });
+}
+
 /* capa montada ao abrir: cada peça (a foto, o nome, cada botão e cada ícone da stack) começa fora da tela e
    quatro cursores do programa a trazem para o lugar com a ferramenta Mover. A barra de status narra o movimento e a caixa Medidas
    mostra a distância de cada arraste. Rolar, clicar ou teclar durante a montagem a conclui na hora. */
 {
   const root = document.documentElement;
   if (root.classList.contains('intro') && scrollY > 40) root.classList.toggle('intro', false); // abriu no meio da página
+  if (!root.classList.contains('intro')) Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 900))]).then(heroScrub);
   if (root.classList.contains('intro')) {
     const anims = [];
     const cursors = [];
@@ -327,6 +367,7 @@ function status(text) { sbText.textContent = text; }
       $$('.is-dragging').forEach((el) => el.classList.toggle('is-dragging', false));
       status('Modelo pronto. Role para explorar.');
       ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((t) => removeEventListener(t, finish));
+      setTimeout(heroScrub, 0); // depois que as peças voltam ao estilo normal
     };
     ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, finish, { passive: true }));
 

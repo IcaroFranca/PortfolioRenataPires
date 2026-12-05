@@ -575,25 +575,6 @@ main { counter-reset: sec; }
   .ext-tags { grid-column: 2; justify-content: flex-start; max-width: none; }
 }
 
-/* animação de instalação da stack (como no gerenciador de extensões): quando a lista entra na tela,
-   cada extensão é "instalada" em sequência. A linha de baixo é traçada, o ícone entra com um pulo
-   e o texto sobe. --k é a posição da extensão na fila. Só com .is-anim (JS ligado e movimento permitido). */
-.stack.is-anim .stack-group:first-child .stack-list { position: relative; border-top-color: transparent; }
-.stack.is-anim .stack-group:first-child .stack-list::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
-.stack.is-anim .ext { position: relative; border-bottom-color: transparent; }
-.stack.is-anim .ext::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 140ms + 100ms); }
-.stack.is-anim .ext .ibox { opacity: 0; transform: scale(.55) rotate(-8deg); transition: opacity .3s calc(var(--k) * 140ms), transform .55s cubic-bezier(.34, 1.56, .64, 1) calc(var(--k) * 140ms); }
-.stack.is-anim .ext-body { opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease) calc(var(--k) * 140ms + 90ms), transform .45s var(--ease) calc(var(--k) * 140ms + 90ms); }
-.stack.is-anim .ext-tags { opacity: 0; transition: opacity .45s var(--ease) calc(var(--k) * 140ms + 220ms); }
-.stack.is-anim .stack-g { opacity: 0; transform: translateX(-8px); transition: opacity .4s var(--ease) calc(var(--k) * 140ms), transform .4s var(--ease) calc(var(--k) * 140ms); }
-.stack.is-on .stack-group:first-child .stack-list::before, .stack.is-on .ext::after { transform: scaleX(1); }
-.stack.is-on .ext .ibox, .stack.is-on .ext-body, .stack.is-on .ext-tags, .stack.is-on .stack-g { opacity: 1; transform: none; }
-/* o jeito de trabalhar entra logo depois, um cartão de cada vez */
-.soft.is-anim .soft-card { position: relative; border-top-color: transparent; }
-.soft.is-anim .soft-card::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 130ms); }
-.soft.is-anim .soft-card > * { opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease) calc(var(--k) * 130ms + 150ms), transform .45s var(--ease) calc(var(--k) * 130ms + 150ms); }
-.soft.is-on .soft-card::before { transform: scaleX(1); }
-.soft.is-on .soft-card > * { opacity: 1; transform: none; }
 
 .sub-title { font-family: var(--serif); font-size: clamp(26px, 3vw, 34px); margin: 48px 0 16px; }
 .soft { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
@@ -887,56 +868,59 @@ a, button, label, summary, select, [role="option"], [role="tab"], input[type="ch
 }
 input[type="text"], input[type="email"], textarea { cursor: text; }
 
-/* =========================================================== entrada das seções
-   Sobre, O que eu faço e Contato entram quando chegam na tela, no mesmo vocabulário da escada e da stack:
-   linhas traçadas da esquerda para a direita, fotos reveladas como uma janela que abre, ícones com um pulo
-   e textos subindo. .is-anim é posto pelo JS (só com movimento permitido); .is-on quando a seção aparece. */
-.is-anim [data-rise] { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease) calc(var(--d, 0) * 1ms), transform .6s var(--ease) calc(var(--d, 0) * 1ms); }
-.is-on [data-rise] { opacity: 1; transform: none; }
-/* fotos: a imagem abre de cima para baixo e assenta de leve */
-.is-anim .photo { clip-path: inset(0 0 100% 0); transition: clip-path 1s cubic-bezier(.7, 0, .2, 1) calc(var(--d, 0) * 1ms); }
-.is-anim .photo img { transform: scale(1.08); transition: transform 1.4s var(--ease) calc(var(--d, 0) * 1ms); }
-.is-on .photo { clip-path: inset(0 0 0 0); }
-.is-on .photo img { transform: none; }
+/* =========================================================== animações guiadas pela rolagem
+   O JS (html.scrub) põe em cada peça um progresso --t de 0 a 1 conforme a posição dela na tela; descer avança,
+   subir desfaz, como a escada. Cada parte usa um trecho desse progresso: p(a, b) = clamp(0, (t - a) * b, 1).
+   Sem o JS, ou com movimento reduzido, --t não existe e vale 1: tudo aparece pronto. As animações usam as
+   propriedades translate/scale/rotate, para não brigar com os efeitos de passar o mouse (que usam transform). */
 
-/* Sobre: a foto começa pequena e um cursor a leva ao tamanho certo com a ferramenta Escala (o JS faz o arraste) */
-.sobre-grid.is-anim .photo-sobre { clip-path: none; transform: scale(.38); transform-origin: 0 0; transition: none; }
-.sobre-grid.is-anim .photo-sobre img { transform: none; transition: none; }
-.scale-box { position: absolute; z-index: 30; pointer-events: none; border: 1.5px solid var(--sel); box-sizing: border-box; }
+/* texto que sobe */
+html.scrub .scrub-rise { opacity: clamp(0, var(--t, 1) * 1.6, 1); translate: 0 calc((1 - clamp(0, var(--t, 1) * 1.6, 1)) * 16px); }
+
+/* Sobre: foto ajustada com a Escala (o JS muda o scale e desenha a caixa e o cursor) */
+html.scrub .photo-sobre { transform-origin: 0 0; }
+.scale-box { position: fixed; z-index: 30; display: none; pointer-events: none; border: 1.5px solid var(--sel); box-sizing: border-box; }
 .scale-box i { position: absolute; width: 10px; height: 10px; background: #fff; border: 1.5px solid var(--sel); box-sizing: border-box; }
 .scale-box .s1 { left: -6px; top: -6px; } .scale-box .s2 { right: -6px; top: -6px; } .scale-box .s3 { left: -6px; bottom: -6px; }
 .scale-box .s4 { right: -6px; bottom: -6px; background: var(--sel); }
-.scale-cursor { position: absolute; left: 0; top: 0; z-index: 31; width: 26px; height: 26px; pointer-events: none; }
+.scale-cursor { position: fixed; left: 0; top: 0; z-index: 31; display: none; width: 26px; height: 26px; pointer-events: none; }
 .scale-cursor .ic-move { position: absolute; left: 15px; top: 17px; width: 20px; height: 20px; opacity: 0; transition: opacity .12s; }
 .scale-cursor.is-grab .ic-move { opacity: 1; }
 
-/* Sobre: a régua dos números é traçada e as divisórias sobem */
-.stats.is-anim { border-top-color: transparent; position: relative; }
-.stats.is-anim::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease); }
-.stats.is-anim div + div { border-left-color: transparent; position: relative; }
-.stats.is-anim div + div::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: var(--line); transform: scaleY(0); transform-origin: top; transition: transform .5s var(--ease) calc(var(--k) * 150ms + 300ms); }
-.stats.is-anim div > * { opacity: 0; transition: opacity .5s var(--ease) calc(var(--k) * 150ms + 200ms); }
-.stats.is-on::before, .stats.is-on div + div::before { transform: none; }
-.stats.is-on div > * { opacity: 1; }
+/* Sobre: a régua dos números é traçada, as divisórias descem e os números aparecem (e contam, pelo JS) */
+html.scrub .stats { position: relative; border-top-color: transparent; }
+html.scrub .stats::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform-origin: left; scale: clamp(0, var(--t, 1) * 1.6, 1) 1; }
+html.scrub .stats div + div { position: relative; border-left-color: transparent; }
+html.scrub .stats div + div::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: var(--line); transform-origin: top; scale: 1 clamp(0, (var(--t, 1) - .2 - var(--i, 0) * .1) * 4, 1); }
+html.scrub .stats div > * { opacity: clamp(0, (var(--t, 1) - .1 - var(--i, 0) * .1) * 3, 1); }
 
-/* O que eu faço: a linha grossa de cada componente é traçada, o ícone entra com um pulo e os softwares aparecem um a um */
-.components.is-anim .comp { border-top-color: transparent; }
-.components.is-anim .comp::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease) calc(var(--k) * 150ms); }
-.components.is-anim .comp-thumb { opacity: 0; transform: scale(.6) rotate(-10deg); transition: opacity .3s calc(var(--k) * 150ms + 200ms), transform .6s cubic-bezier(.34, 1.56, .64, 1) calc(var(--k) * 150ms + 200ms); }
-.components.is-anim .comp-n, .components.is-anim .comp h3, .components.is-anim .comp-text { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease) calc(var(--k) * 150ms + 300ms), transform .5s var(--ease) calc(var(--k) * 150ms + 300ms); }
-.components.is-anim .comp-tools { border-top-color: transparent; position: relative; }
-.components.is-anim .comp-tools::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 150ms + 450ms); }
-.components.is-anim .comp-tools li { opacity: 0; transform: translateY(6px); transition: opacity .35s var(--ease) calc(var(--k) * 150ms + var(--t) * 70ms + 550ms), transform .35s var(--ease) calc(var(--k) * 150ms + var(--t) * 70ms + 550ms); }
-.components.is-on .comp::before, .components.is-on .comp-tools::before { transform: none; }
-.components.is-on .comp-thumb, .components.is-on .comp-n, .components.is-on .comp h3, .components.is-on .comp-text, .components.is-on .comp-tools li { opacity: 1; transform: none; }
+/* O que eu faço: a linha grossa é traçada, o ícone entra com um pulo, o texto sobe e os softwares aparecem um a um */
+html.scrub .comp { border-top-color: transparent; }
+html.scrub .comp::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--ink); transform-origin: left; scale: clamp(0, var(--t, 1) * 1.6, 1) 1; }
+html.scrub .comp-thumb { opacity: clamp(0, (var(--t, 1) - .15) * 3, 1); scale: calc(.6 + .4 * clamp(0, (var(--t, 1) - .15) * 2.5, 1)); }
+html.scrub :is(.comp-n, .comp h3, .comp-text) { opacity: clamp(0, (var(--t, 1) - .3) * 2.5, 1); translate: 0 calc((1 - clamp(0, (var(--t, 1) - .3) * 2.5, 1)) * 10px); }
+html.scrub .comp-tools { position: relative; border-top-color: transparent; }
+html.scrub .comp-tools::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform-origin: left; scale: clamp(0, (var(--t, 1) - .45) * 2.5, 1) 1; }
+html.scrub .comp-tools li { opacity: clamp(0, (var(--t, 1) - .55 - var(--i, 0) * .06) * 5, 1); translate: 0 calc((1 - clamp(0, (var(--t, 1) - .55 - var(--i, 0) * .06) * 5, 1)) * 6px); }
 
-/* Contato: cada forma de contato é "exportada" em sequência, com a linha traçada e a seta chegando por último */
-.contact.is-anim { border-top-color: transparent; position: relative; }
-.contact.is-anim::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease) 200ms; }
-.contact.is-anim li { position: relative; border-bottom-color: transparent; }
-.contact.is-anim li::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease) calc(var(--k) * 140ms + 300ms); }
-.contact.is-anim .ibox { opacity: 0; transform: scale(.6); transition: opacity .3s calc(var(--k) * 140ms + 250ms), transform .55s cubic-bezier(.34, 1.56, .64, 1) calc(var(--k) * 140ms + 250ms); }
-.contact.is-anim .ct-txt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease) calc(var(--k) * 140ms + 330ms), transform .5s var(--ease) calc(var(--k) * 140ms + 330ms); }
-.contact.is-anim .ct-go { opacity: 0; transform: translateX(-10px); transition: opacity .4s var(--ease) calc(var(--k) * 140ms + 480ms), transform .4s var(--ease) calc(var(--k) * 140ms + 480ms); }
-.contact.is-on::before, .contact.is-on li::after { transform: none; }
-.contact.is-on .ibox, .contact.is-on .ct-txt, .contact.is-on .ct-go { opacity: 1; transform: none; }
+/* Stack: cada extensão é instalada; a linha é traçada, o ícone pula, o texto sobe e as etiquetas aparecem */
+html.scrub .ext { position: relative; border-bottom-color: transparent; }
+html.scrub .ext::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform-origin: left; scale: clamp(0, var(--t, 1) * 1.4, 1) 1; }
+html.scrub .ext .ibox { opacity: clamp(0, var(--t, 1) * 3, 1); scale: calc(.55 + .45 * clamp(0, var(--t, 1) * 2, 1)); rotate: calc((1 - clamp(0, var(--t, 1) * 2, 1)) * -8deg); }
+html.scrub .ext-body { opacity: clamp(0, (var(--t, 1) - .2) * 2.5, 1); translate: 0 calc((1 - clamp(0, (var(--t, 1) - .2) * 2.5, 1)) * 10px); }
+html.scrub .ext-tags { opacity: clamp(0, (var(--t, 1) - .5) * 2.5, 1); }
+html.scrub .stack-g { opacity: clamp(0, var(--t, 1) * 2.5, 1); translate: calc((1 - clamp(0, var(--t, 1) * 2.5, 1)) * -8px) 0; }
+
+/* Como eu trabalho: a linha de cima é traçada e o cartão sobe */
+html.scrub .soft-card { position: relative; border-top-color: transparent; }
+html.scrub .soft-card::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform-origin: left; scale: clamp(0, var(--t, 1) * 1.5, 1) 1; }
+html.scrub .soft-card > * { opacity: clamp(0, (var(--t, 1) - .25) * 2, 1); translate: 0 calc((1 - clamp(0, (var(--t, 1) - .25) * 2, 1)) * 10px); }
+
+/* Contato: a foto abre de cima para baixo, e cada forma de contato entra com a linha, o ícone, o texto e a seta */
+html.scrub .photo-contato { clip-path: inset(0 0 calc((1 - var(--t, 1)) * 100%) 0); }
+html.scrub .photo-contato img { scale: calc(1 + (1 - var(--t, 1)) * .08); }
+html.scrub .contact li { position: relative; border-bottom-color: transparent; }
+html.scrub .contact li::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform-origin: left; scale: clamp(0, var(--t, 1) * 1.5, 1) 1; }
+html.scrub .contact .ibox { opacity: clamp(0, var(--t, 1) * 3, 1); scale: calc(.6 + .4 * clamp(0, var(--t, 1) * 2, 1)); }
+html.scrub .contact .ct-txt { opacity: clamp(0, (var(--t, 1) - .2) * 2.5, 1); translate: 0 calc((1 - clamp(0, (var(--t, 1) - .2) * 2.5, 1)) * 10px); }
+html.scrub .contact .ct-go { opacity: clamp(0, (var(--t, 1) - .5) * 3, 1); translate: calc((1 - clamp(0, (var(--t, 1) - .5) * 3, 1)) * -10px) 0; }
