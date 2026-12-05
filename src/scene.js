@@ -538,9 +538,17 @@ controls.addEventListener('change', () => { if (!tween) finishProgressive(); dir
     H = Math.max(1, host.clientHeight);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
+    finishProgressive();
     renderer.setSize(W, H, false);
-    dirty = true;
-    restartProgressive();
+    // mudar o tamanho apaga o canvas; redesenha na hora, senão o quadro vazio aparece (pisca ao animar o painel)
+    if (running) {
+      controls.update();
+      renderer.render(scene, camera);
+      dirty = false;
+      onFrame?.(projectAnchor());
+    } else {
+      dirty = true;
+    }
   }
   new ResizeObserver(resize).observe(host);
 
