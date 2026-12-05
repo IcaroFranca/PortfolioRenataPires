@@ -162,66 +162,6 @@ function hint() {
 }
 function status(text) { sbText.textContent = text; }
 
-/* ============================================================ barra de rolagem da página
-   Com mouse, a barra nativa some e esta entra no lugar (mesmo trilho, mesma alça), porque o navegador
-   não deixa trocar o cursor da barra nativa. No toque fica a nativa. */
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const root = document.documentElement;
-  root.classList.add('fakebar');
-  const bar = document.createElement('div');
-  bar.className = 'sbar';
-  bar.setAttribute('aria-hidden', 'true');
-  bar.innerHTML = '<div class="sbar-thumb"></div>';
-  document.body.append(bar);
-  const thumb = bar.firstElementChild;
-  const PAD = 3;
-  let geo = { track: 0, size: 0, max: 0 };
-  function update() {
-    const view = innerHeight;
-    const total = root.scrollHeight;
-    const max = total - view;
-    bar.hidden = max <= 1;
-    if (bar.hidden) return;
-    const track = view - PAD * 2;
-    const size = Math.max(40, (track * view) / total);
-    geo = { track, size, max };
-    thumb.style.height = `${size}px`;
-    thumb.style.transform = `translateY(${PAD + (scrollY / max) * (track - size)}px)`;
-  }
-  let raf = 0;
-  const queue = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  new ResizeObserver(queue).observe(document.body);
-  update();
-
-  // arrastar a alça
-  let drag = null;
-  thumb.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    drag = { y: e.clientY, top: scrollY };
-    thumb.setPointerCapture(e.pointerId);
-    bar.classList.add('is-drag');
-  });
-  thumb.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const ratio = geo.max / Math.max(1, geo.track - geo.size);
-    scrollTo({ top: drag.top + (e.clientY - drag.y) * ratio, behavior: 'instant' });
-  });
-  const stop = () => { drag = null; bar.classList.remove('is-drag'); };
-  thumb.addEventListener('pointerup', stop);
-  thumb.addEventListener('pointercancel', stop);
-
-  // clicar no trilho: pula uma tela na direção do clique
-  bar.addEventListener('pointerdown', (e) => {
-    if (e.target !== bar || e.button !== 0) return;
-    e.preventDefault();
-    const r = thumb.getBoundingClientRect();
-    scrollBy({ top: (e.clientY < r.top ? -1 : 1) * innerHeight * 0.9, behavior: 'smooth' });
-  });
-}
-
 /* ============================================================ escada da trajetória */
 // A escada é desenhada conforme a página rola, como a ferramenta Linha: primeiro o piso,
 // depois o contorno de cada degrau (parede, piso de cima, parede). Com o contorno fechado,

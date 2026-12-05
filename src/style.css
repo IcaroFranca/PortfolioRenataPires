@@ -60,18 +60,6 @@ img { display: block; max-width: 100%; }
 .tray::-webkit-scrollbar { width: 10px; }
 .tray::-webkit-scrollbar-track { background: var(--ui); border-left: 0; }
 .tray::-webkit-scrollbar-thumb { border-width: 3px; border-color: var(--ui); }
-/* barra da página desenhada pelo site (só com mouse): o navegador não aplica cursor na barra nativa,
-   então ela some e uma igual entra no lugar, com o cursor de seta do programa */
-html.fakebar { --sbw: 14px; scrollbar-width: none; }
-html.fakebar::-webkit-scrollbar { width: 0; height: 0; }
-html.fakebar body { margin-right: var(--sbw); }
-html.fakebar .statusbar { right: var(--sbw); }
-html.fakebar .credit-pop { right: calc(var(--sbw) + 16px); }
-.sbar { position: fixed; z-index: 46; top: 0; right: 0; bottom: 0; width: 14px; background: var(--ui-2); border-left: 1px solid var(--line); cursor: var(--cur-arrow); }
-.sbar-thumb { position: absolute; left: 3px; right: 3px; top: 0; min-height: 40px; border-radius: 99px; background: #b9ada0; cursor: var(--cur-arrow); transition: background .15s; }
-.sbar-thumb:hover { background: var(--brown); }
-.sbar.is-drag .sbar-thumb { background: var(--terra); }
-.sbar[hidden], html.app-max .sbar { display: none; }
 @supports not selector(::-webkit-scrollbar) {
   html { scrollbar-color: #b9ada0 var(--ui-2); }
   .tray { scrollbar-color: #b9ada0 var(--ui); scrollbar-width: thin; }
