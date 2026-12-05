@@ -62,6 +62,14 @@ python curriculo/ats.py
 
 O site está em [renata-pires.vercel.app](https://renata-pires.vercel.app), o mesmo endereço dos currículos. A Vercel está ligada a este repositório: cada push na `main` publica o site sozinho.
 
+## Preview do link
+
+A imagem que aparece junto com o link no WhatsApp, no LinkedIn e nas redes (`public/og-image.jpg`, 1200 × 630) é gerada a partir de `og/og.html`, no mesmo visual do site. Depois de mudar o HTML, gere de novo (precisa do Chrome ou do Edge e do Python com Pillow):
+
+```bash
+npm run og
+```
+
 ## Rodar localmente
 
 ```bash
