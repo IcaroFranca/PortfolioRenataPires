@@ -518,6 +518,9 @@ addEventListener('keydown', (e) => {
   else if (k === 'z' && e.shiftKey) goScene('ambiente');
   else if (k === 'r') setMode(api?.mode === 'render' ? 'sketch' : 'render');
   else if (k === 'f') toggleFull();
+  // zoom: + e - (o = também, porque no teclado o + é Shift + =); Ctrl + e Ctrl - continuam com o navegador
+  else if (e.key === '+' || e.key === '=') api?.zoom(0.8);
+  else if (e.key === '-' || e.key === '_') api?.zoom(1.25);
   else if (e.key === 'Escape' && appEl.classList.contains('is-max')) toggleFull(false);
 });
 
