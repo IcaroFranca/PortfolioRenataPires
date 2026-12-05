@@ -31,13 +31,14 @@ SECTIONS = [
               'projetos arquitetônicos, projetos executivos, projetos de interiores e modelagem 3D. Atuação em '
               'projeto luminotécnico e detalhamento no AutoCAD, modelagem de ambientes e móveis planejados no '
               'SketchUp e no Promob e renderização no V-Ray e no Enscape. Perfil com boa comunicação, trabalho '
-              'em equipe, proatividade e resiliência.'),
+              'em equipe, proatividade e resiliência. Sempre atualizada, usa IA (Claude e Codex via MCP) integrada às ferramentas de projeto.'),
     ]),
     ('EXPERIÊNCIA PROFISSIONAL', [
         ('job', 'Analista de Projetos', 'Flexibase', '', '06/2024 – Atual', [
             'Desenvolvimento de projetos arquitetônicos.',
             'Elaboração de projetos executivos.',
             'Modelagem e apresentação de projetos 3D.',
+            'Integração de IA (Claude e Codex via MCP) às ferramentas de projeto.',
         ]),
         ('job', 'Estagiária de Arquitetura', 'Flexibase', '', '06/2024 – 12/2024', [
             'Apoio no desenvolvimento de projetos arquitetônicos, executivos e 3D.',
@@ -56,6 +57,7 @@ SECTIONS = [
     ]),
     ('CURSOS', [
         ('line', 'Revit', 'Concluído em 2026'),
+        ('line', 'Claude e Codex com MCP', 'Em andamento desde 12/2026'),
         ('line', 'Promob', 'Concluído'),
         ('line', 'SketchUp', 'Nível intermediário'),
         ('line', 'Informática', 'Nível intermediário'),
@@ -63,9 +65,10 @@ SECTIONS = [
     ('HABILIDADES TÉCNICAS', [
         ('p', 'AutoCAD (desenho 2D, projeto luminotécnico, projeto executivo, detalhamento); '
               'SketchUp (modelagem 3D); Promob (móveis planejados, interiores); '
-              'V-Ray (renderização); Enscape (renderização em tempo real); Revit (curso concluído).'),
+              'V-Ray (renderização); Enscape (renderização em tempo real); Revit (curso concluído); '
+              'Claude e Codex (IA via MCP).'),
         ('p', 'Projeto arquitetônico; projeto executivo; projeto de interiores; projeto luminotécnico; '
-              'modelagem 3D; renderização; detalhamento técnico; móveis planejados.'),
+              'modelagem 3D; renderização; detalhamento técnico; móveis planejados; inteligência artificial; MCP.'),
     ]),
     ('COMPETÊNCIAS COMPORTAMENTAIS', [
         ('p', 'Boa comunicação; trabalho em equipe; proatividade; resiliência.'),
@@ -78,8 +81,8 @@ def build_html():
     e = html.escape
     out = [f'''<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><title>{e(NAME)} – Currículo</title>
 <style>
-@page {{ size: A4; margin: 12mm 17mm; }}
-body {{ font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.33; color: #000; margin: 0; }}
+@page {{ size: A4; margin: 10mm 17mm; }}
+body {{ font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.28; color: #000; margin: 0; }}
 h1 {{ font-size: 20pt; margin: 0 0 2pt; }}
 .title {{ font-size: 11.5pt; font-weight: bold; margin: 0 0 4pt; }}
 .contact {{ margin: 0 0 10pt; }}
