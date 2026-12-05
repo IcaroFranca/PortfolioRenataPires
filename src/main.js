@@ -410,7 +410,7 @@ $('.toolbar').addEventListener('click', (e) => {
   if (act === 'render') setMode(api?.mode === 'render' ? 'sketch' : 'render');
 });
 $('.vp-full').addEventListener('click', () => toggleFull());
-// tela cheia no celular: botão no canto superior direito recolhe a barra lateral e o 3D ocupa o espaço
+// tela cheia: botão no canto superior direito recolhe a barra lateral e o 3D ocupa o espaço
 const trayBtn = $('.vp-tray');
 function setTray(off) {
   appEl.classList.toggle('tray-off', off);

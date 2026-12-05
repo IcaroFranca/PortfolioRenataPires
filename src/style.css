@@ -668,13 +668,11 @@ div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
 .vp-tray .vt-arrow { transform-origin: 9.25px 12px; transition: transform .2s; }
 .vp-tray[aria-pressed="true"] .vt-arrow { transform: scaleX(-1); }
 .viewport.is-render .vp-tray { background: rgb(23 17 13 / .86); border-color: rgb(255 255 255 / .14); color: #e9dccd; }
-/* só no touch e só na tela cheia */
-@media (hover: none) {
-  .app.is-max .vp-tray { display: grid; }
-  .app.is-max .vfb { top: 60px; }
-  .app.is-max.tray-off .tray { display: none; }
-  .app.is-max.tray-off .workspace { grid-template-columns: 1fr; }
-}
+/* só na tela cheia (celular e computador) */
+.app.is-max .vp-tray { display: grid; }
+.app.is-max .vfb { top: 60px; }
+.app.is-max.tray-off .tray { display: none; }
+.app.is-max.tray-off .workspace { grid-template-columns: 1fr; }
 .viewport.is-render .vp-full { background: rgb(23 17 13 / .86); border-color: rgb(255 255 255 / .14); color: #e9dccd; }
 .app.is-max {
   position: fixed; inset: 0; z-index: 90;
