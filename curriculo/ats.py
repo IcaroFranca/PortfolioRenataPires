@@ -30,7 +30,7 @@ SECTIONS = [
         ('p', 'Analista de projetos e estudante de Arquitetura e Urbanismo, com experiência desde 2022 em '
               'projetos arquitetônicos, projetos executivos, projetos de interiores e modelagem 3D. Atuação em '
               'projeto luminotécnico e detalhamento no AutoCAD, modelagem de ambientes e móveis planejados no '
-              'SketchUp e no Promob e renderização no V-Ray e no Enscape. Uso de IA em testes desde 12/2026: '
+              'SketchUp e no Promob e renderização no V-Ray e no Enscape. Uso avançado de IA desde 12/2026: '
               'Claude e Codex integrados às ferramentas de projeto via MCP para agilizar tarefas repetitivas.'),
     ]),
     ('EXPERIÊNCIA PROFISSIONAL', [
@@ -38,7 +38,7 @@ SECTIONS = [
             'Desenvolvimento de projetos arquitetônicos.',
             'Elaboração de projetos executivos.',
             'Modelagem e apresentação de projetos 3D.',
-            'Testes de IA (Claude e Codex via MCP) integrada às ferramentas de projeto.',
+            'Uso de IA (Claude e Codex via MCP) integrada às ferramentas de projeto.',
         ]),
         ('job', 'Estagiária de Arquitetura', 'Flexibase', '', '06/2024 – 12/2024', [
             'Apoio no desenvolvimento de projetos arquitetônicos, executivos e 3D.',
@@ -57,18 +57,19 @@ SECTIONS = [
     ]),
     ('CURSOS', [
         ('line', 'Revit', 'Concluído em 2026'),
-        ('line', 'Claude e Codex com MCP', 'Em andamento desde 12/2026'),
         ('line', 'Promob', 'Concluído'),
         ('line', 'SketchUp', 'Nível intermediário'),
         ('line', 'Informática', 'Nível intermediário'),
     ]),
     ('HABILIDADES TÉCNICAS', [
-        ('p', 'AutoCAD (desenho 2D, projeto luminotécnico, projeto executivo, detalhamento); '
-              'SketchUp (modelagem 3D); Promob (móveis planejados, interiores); '
-              'V-Ray (renderização); Enscape (renderização em tempo real); Revit (curso concluído); '
-              'Claude e Codex (IA via MCP).'),
-        ('p', 'Projeto arquitetônico; projeto executivo; projeto de interiores; projeto luminotécnico; '
-              'modelagem 3D; renderização; detalhamento técnico; móveis planejados; inteligência artificial; MCP.'),
+        ('line', 'AutoCAD', 'Desenho 2D, projeto luminotécnico, projeto executivo e detalhamento'),
+        ('line', 'SketchUp', 'Modelagem 3D de ambientes e volumetria'),
+        ('line', 'Promob', 'Móveis planejados e interiores'),
+        ('line', 'Revit', 'Modelagem BIM'),
+        ('line', 'V-Ray e Enscape', 'Renderização realista, renderização em tempo real e passeio virtual'),
+        ('line', 'Claude e Codex (MCP)', 'Nível avançado | IA integrada às ferramentas de projeto e automação de tarefas'),
+        ('line', 'Áreas', 'Projeto arquitetônico; projeto executivo; projeto de interiores; projeto luminotécnico; '
+                          'modelagem 3D; renderização; detalhamento técnico; móveis planejados; inteligência artificial.'),
     ]),
     ('COMPETÊNCIAS COMPORTAMENTAIS', [
         ('p', 'Boa comunicação; trabalho em equipe; proatividade; resiliência.'),
@@ -89,6 +90,7 @@ h1 {{ font-size: 20pt; margin: 0 0 2pt; }}
 h2 {{ font-size: 11pt; margin: 9pt 0 3pt; padding-bottom: 2pt; border-bottom: 1px solid #000; }}
 h3 {{ font-size: 10pt; margin: 6pt 0 0; }}
 p {{ margin: 0 0 4pt; }}
+p.ln {{ margin: 0 0 1.5pt; }}
 ul {{ margin: 2pt 0 4pt 16pt; padding: 0; }}
 a {{ color: #000; text-decoration: none; }}
 </style></head><body>
@@ -113,7 +115,7 @@ a {{ color: #000; text-decoration: none; }}
             if it[0] == 'p':
                 out.append(f'<p>{e(it[1])}</p>')
             elif it[0] == 'line':
-                out.append(f'<p><b>{e(it[1])}</b> – {e(it[2])}</p>')
+                out.append(f'<p class="ln"><b>{e(it[1])}</b> – {e(it[2])}</p>')
             else:
                 _, role, org, place, when, bullets = it
                 out.append(f'<h3>{e(role)} – {e(org)}</h3><p>{e(when)}</p><ul>')
@@ -162,7 +164,7 @@ def build_docx(path):
             if it[0] == 'p':
                 body.append(para([run(it[1])]))
             elif it[0] == 'line':
-                body.append(para([run(it[1], bold=True), run(f' – {it[2]}')]))
+                body.append(para([run(it[1], bold=True), run(f' – {it[2]}')], after=30))
             else:
                 _, role, org, place, when, bullets = it
                 body.append(para([run(f'{role} – {org}', bold=True)], style='Heading2', before=140, after=0))
