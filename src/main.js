@@ -179,7 +179,6 @@ function status(text) { sbText.textContent = text; }
     ['.stats > div', (el) => `Número · ${txt(el, 'dt')}`],
     ['#contact li', (el) => `Contato · ${txt(el, '.ck')}`],
     ['.ibox', () => 'Ícone'],
-    ['section.dlg', (el) => `Seção · ${txt(el, '.dlg-title')}`],
   ];
   const KIND = {
     IMG: 'Imagem', SVG: 'Ícone', P: 'Texto', SPAN: 'Texto', B: 'Texto', EM: 'Texto', SMALL: 'Texto', STRONG: 'Texto',
@@ -201,6 +200,8 @@ function status(text) { sbText.textContent = text; }
     let el = target.closest('svg') || target; // dentro de um ícone, o ícone inteiro
     if (el.closest('.wl-photo .sel-box')) return $('.wl-photo .sel-box');
     for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      // a seção inteira (ou o miolo dela, que leva o título) não vira entidade
+      if (el.matches('section, main') || el.querySelector('.dlg-title, h1')) return null;
       const r = el.getBoundingClientRect();
       if (r.width >= 2 && r.height >= 2) return el; // pula o que não tem caixa (display: contents etc.)
     }
