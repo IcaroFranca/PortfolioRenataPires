@@ -9,8 +9,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 /* ============================================================ conteúdo */
 const ICONS = {
-  // cubo em perspectiva isométrica, com a face da direita hachurada como sombra
-  cube: '<path d="M24 7 39 15.5v17L24 41 9 32.5v-17z"/><path d="M9 15.5 24 24l15-8.5M24 24v17"/><path d="M29 21.2v14.8M34 18.3v14.8" stroke-width="1.2"/>',
+  // cubo nos eixos tracejados do SketchUp (vermelho, verde e azul no programa)
+  cube: '<path d="M24 9 39 17.5v16L24 42 9 33.5v-16z"/><path d="M9 17.5 24 26l15-8.5M24 26v16"/><path d="M24 26V3M39 33.5l7-4M9 33.5l-7-4" stroke-dasharray="2.5 2.5" stroke-width="1.2"/>',
   // lâmpada acesa: bulbo com filamento, rosca e os raios de luz
   bulb: '<path d="M18 31c-3.1-2.5-5-6.3-5-10.5C13 14.4 17.9 9.5 24 9.5s11 4.9 11 11c0 4.2-1.9 8-5 10.5V35H18z"/><path d="M19 39h10M21 43h6"/><path d="M21 31v-4l3-4 3 4v4" stroke-width="1.2"/><path d="M24 2v3M10.5 7.5l2.1 2.1M37.5 7.5l-2.1 2.1M5 20.5h3M40 20.5h3"/>',
   // esquadro (régua triangular) com as marcas de medida na perna de baixo
