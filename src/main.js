@@ -1,6 +1,3 @@
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/manrope';
-import './style.css';
 import { inject } from '@vercel/analytics';
 import { PROFILE, AREAS, TIMELINE, NEXT_STEP, FORMACAO, SKILLS, MATERIALS, CONTACT } from './data.js';
 

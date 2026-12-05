@@ -1,3 +1,7 @@
+/* fontes e estilos entram por <link> no <head> do index.html, antes da página ser desenhada (sem piscar sem estilo) */
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/manrope';
+
 /* =========================================================== tokens
    Interface clara de programa de modelagem, em tons quentes (as cores do currículo dela). */
 :root {
