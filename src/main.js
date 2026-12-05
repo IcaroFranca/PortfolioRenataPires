@@ -328,7 +328,7 @@ function status(text) { sbText.textContent = text; }
       // ponto da peça (já fora da tela) mais perto da área visível: é por ali que o cursor a segura
       const gx = clampX(r.left + r.width / 2) + m.e;
       const gy = clampY(r.top + r.height / 2) + m.f;
-      await moveTo(c, gx, gy, 300);
+      await moveTo(c, gx, gy, 420);
       if (done) return;
       const tag = $('.ic-tag', c);
       c.classList.add('is-grab');
@@ -338,14 +338,14 @@ function status(text) { sbText.textContent = text; }
       status(`Mover: ${p.label}`);
       vcb.textContent = `${(p.dist * MM / 10).toFixed(1).replace('.', ',')} cm`;
       await Promise.all([
-        track(p.el.animate([{ transform: p.start }, { transform: 'none' }], { duration: 560, easing: EASE, fill: 'forwards' })).finished,
-        moveTo(c, gx - m.e, gy - m.f, 560),
+        track(p.el.animate([{ transform: p.start }, { transform: 'none' }], { duration: 850, easing: EASE, fill: 'forwards' })).finished,
+        moveTo(c, gx - m.e, gy - m.f, 850),
       ]);
       c.classList.toggle('is-grab', false);
       tag.style.opacity = 0;
       p.el.classList.toggle('is-dragging', false);
       p.placed?.();
-      await wait(40);
+      await wait(140);
     }
 
     // quatro cursores, cada um entrando por um canto; as peças são divididas entre eles na ordem
@@ -367,13 +367,13 @@ function status(text) { sbText.textContent = text; }
     if (firstIcon) firstIcon.placed = () => fadeIn($('.wl-stack-k'));
 
     const jobs = crew.map((c, k) => (async () => {
-      await wait(k * 120);
+      await wait(k * 220);
       for (let i = k; i < pieces.length; i += crew.length) {
         if (done) return;
         await drag(c, pieces[i]);
       }
       // sai pela borda de onde veio
-      await moveTo(c, k === 0 ? W + 40 : k === 1 ? -40 : c._x, k > 1 ? H + 40 : c._y, 450);
+      await moveTo(c, k === 0 ? W + 40 : k === 1 ? -40 : c._x, k > 1 ? H + 40 : c._y, 550);
     })());
     const end = () => { clean(); finish(); };
     Promise.all(jobs).then(() => setTimeout(end, 300), end);
