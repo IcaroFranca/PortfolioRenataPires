@@ -366,11 +366,7 @@ main { counter-reset: sec; }
 
 /* componentes */
 .components { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 2.6vw, 36px); margin-top: 44px; }
-/* cada frente é um componente: linha grossa em cima que fica azul (selecionada) ao passar o mouse */
-.comp { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; border-top: 2px solid var(--ink); padding-top: 20px; transition: border-color .2s; }
-.comp::before { content: ''; position: absolute; left: 0; top: -5px; width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid var(--sel); background: #fff; opacity: 0; transition: opacity .2s; }
-.comp:hover { border-top-color: var(--sel); }
-.comp:hover::before { opacity: 1; }
+.comp { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; border-top: 2px solid var(--ink); padding-top: 20px; }
 .comp-h { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .comp-thumb { color: var(--terra); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; background: rgb(178 96 62 / .08); border: 1px solid rgb(178 96 62 / .18); flex: none; }
 .comp-thumb svg { width: 32px; height: 32px; }
