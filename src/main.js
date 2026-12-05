@@ -103,6 +103,7 @@ $('#stairs').style.setProperty('--n', STEPS.length);
 $('#stairs').innerHTML = STEPS.map((t, i) => `
   <li class="step${t.current ? ' is-current' : ''}${t.future ? ' is-future' : ''}" style="--i:${i}">
     <div class="step-card">
+      <p class="step-ym" aria-hidden="true">${esc(yearOf(t))}</p>
       <p class="step-period">${esc(t.period)}${t.current ? '<span class="step-now">Atual</span>' : ''}</p>
       <h3>${esc(t.role)}</h3>
       <p class="step-org">${esc(t.org)}</p>
@@ -265,15 +266,33 @@ function status(text) { sbText.textContent = text; }
       draw(Math.round(shown * 10000) / 10000);
       raf = shown === target ? 0 : requestAnimationFrame(tick);
     };
-    const queue = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    track.classList.add('is-on');
-    pin();
-    measure();
-    shown = progress();
-    draw(shown);
+    const queue = () => { if (!raf && !mobile.matches) raf = requestAnimationFrame(tick); };
+    // no celular a escada vira uma linha do tempo vertical: sem trilho nem desenho, cada etapa entra ao aparecer
+    const mobile = matchMedia('(max-width: 560px)');
+    const seen = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-seen'); seen.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px' });
+    function mode() {
+      if (mobile.matches) {
+        track.classList.remove('is-on');
+        wrap.style.top = '';
+        stairs.style.setProperty('--floor', 1);
+        steps.forEach((el) => { el.style.setProperty('--g', 1); el.classList.add('is-up', 'is-drawn'); el.classList.remove('is-rising'); seen.observe(el); });
+        paths.forEach((p) => { p.style.opacity = 0; });
+      } else {
+        track.classList.add('is-on');
+        pin();
+        measure();
+        last = -1;
+        shown = progress();
+        draw(shown);
+      }
+    }
+    mode();
+    mobile.addEventListener('change', mode);
     addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', () => { pin(); measure(); last = -1; queue(); });
-    document.fonts?.ready.then(() => { pin(); measure(); last = -1; queue(); });
+    addEventListener('resize', () => { if (mobile.matches) return; pin(); measure(); last = -1; queue(); });
+    document.fonts?.ready.then(() => { if (mobile.matches) return; pin(); measure(); last = -1; queue(); });
   }
 }
 

@@ -450,12 +450,32 @@ main { counter-reset: sec; }
   .stairs { min-width: calc(var(--n) * 230px); }
   .stairs-wrap { margin-left: -8px; margin-right: -8px; padding: 0 8px 8px; scroll-snap-type: x proximity; }
 }
-/* celular: cada degrau quase da largura da tela, a vista acompanha um degrau por vez */
+.step-ym { display: none; }
+/* celular: em vez da escada, uma linha do tempo que desce com um ponto por etapa */
 @media (max-width: 560px) {
-  .stairs { --rise: 44px; min-width: calc(var(--n) * 76vw); }
-  .step-card { margin: 0 14px 14px 6px; }
+  .stairs-wrap { margin: 28px 0 0; padding: 0; overflow: visible; }
+  .stairs { display: block; min-width: 0; min-height: 0; }
+  .stairs::before, .stairs::after, .stairs-draw, .step-block, .step-dim { display: none; }
+  .step { display: block; position: relative; padding: 0 0 30px 34px; }
+  .step:last-of-type { padding-bottom: 0; }
+  /* trecho da linha até a próxima etapa; o que leva ao próximo degrau é tracejado */
+  .step::after { content: ''; position: absolute; left: 8px; top: 22px; bottom: -4px; width: 2px; background: var(--ink); }
+  .step:last-of-type::after { display: none; }
+  .step.is-current::after { background: repeating-linear-gradient(180deg, var(--ink-3) 0 6px, transparent 6px 11px); }
+  /* ponto da etapa */
+  .step::before { content: ''; position: absolute; left: 1px; top: 6px; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--ink); background: var(--ui-3); z-index: 1; }
+  .step.is-current::before { border-color: var(--sel); background: var(--sel); box-shadow: 0 0 0 4px rgb(42 109 244 / .18); }
+  .step.is-future::before { border-style: dashed; border-color: var(--ink-3); }
+  .step-card { margin: 0; }
+  .step:not(.is-seen) .step-card { opacity: 0; transform: translateY(12px); }
+  .step-ym { display: block; font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--ink); margin-bottom: 6px; }
+  .step.is-current .step-ym { color: var(--sel); }
+  .step.is-future .step-ym { color: var(--ink-3); }
   .step-card h3 { font-size: 21px; }
   .step-course { margin-top: 6px; }
+}
+@media (max-width: 560px) and (prefers-reduced-motion: reduce) {
+  .step:not(.is-seen) .step-card { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .step-card { transition: none; }
