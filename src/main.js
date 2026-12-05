@@ -119,9 +119,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
 }
 
 // stack na capa: só os ícones; a dica mostra o nome e onde ela usa (tabindex para aparecer também no teclado)
-$('#hero-stack').innerHTML = STACK.map((s) => {
+$('#hero-stack').innerHTML = STACK.map((s, i) => {
   const tip = `${s.name} · ${s.tags.join(', ')}`;
-  return `<li tabindex="0" title="${esc(tip)}">${iconBox(s, 26, 'ibox-hero')}<span class="sr">${esc(tip)}</span></li>`;
+  return `<li tabindex="0" title="${esc(tip)}" style="--i:${i}">${iconBox(s, 26, 'ibox-hero')}<span class="sr">${esc(tip)}</span></li>`;
 }).join('');
 
 // balde de tinta: materiais do 3D, independentes da stack e das habilidades
@@ -246,6 +246,31 @@ function hint() {
   return HINTS[tool];
 }
 function status(text) { sbText.textContent = text; }
+
+/* capa sendo construída: a barra de status narra as ferramentas, como no programa, e a caixa Medidas
+   acompanha o Retângulo da foto. O desenho em si está no CSS (html.intro); no fim a classe sai,
+   para os efeitos de passar o mouse voltarem ao normal. */
+if (document.documentElement.classList.contains('intro')) {
+  const at = (ms, fn) => setTimeout(fn, ms);
+  status('Novo modelo: Portfólio.skp');
+  at(250, () => {
+    status('Retângulo: arraste até o canto oposto');
+    const t0 = performance.now();
+    const grow = (now) => {
+      const x = Math.min(1, (now - t0) / 800);
+      const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const f = (v) => (v * e).toFixed(2).replace('.', ',');
+      vcb.textContent = `${f(0.52)} m × ${f(0.64)} m`;
+      if (x < 1) requestAnimationFrame(grow);
+    };
+    requestAnimationFrame(grow);
+  });
+  at(1050, () => status('Balde de tinta: aplicando a foto · Texto: Renata Pires'));
+  at(1600, () => status('Empurrar/Puxar: subindo os botões'));
+  at(1900, () => status(`Inserindo componentes: ${STACK.length} softwares da stack`));
+  at(2700, () => status('Modelo pronto. Role para explorar.'));
+  at(3000, () => document.documentElement.classList.remove('intro'));
+}
 
 /* ============================================================ escada da trajetória */
 // A escada é desenhada conforme a página rola, como a ferramenta Linha: primeiro o piso,

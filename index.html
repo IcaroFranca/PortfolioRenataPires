@@ -23,6 +23,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/icon-512.png" type="image/png" sizes="512x512" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- a capa é "construída" ao abrir; marcado antes do CSS para nada aparecer pronto e depois sumir -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');</script>
   <style>html { background: #f6f2ed; }</style>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
@@ -54,7 +56,7 @@
         <div class="wl-body">
           <div class="wl-text">
             <p class="wl-k">Arquitetura e interiores · Aparecida de Goiânia — GO</p>
-            <h1 class="wl-name" id="wl-name">Renata <em>Pires</em></h1>
+            <h1 class="wl-name" id="wl-name"><span>Renata</span> <em>Pires</em></h1>
             <p class="wl-role">Analista de projetos na Flexibase e estudante de Arquitetura e Urbanismo</p>
             <p class="wl-lead">Modelo ambientes em 3D, planejo a iluminação e detalho o projeto para a obra</p>
             <div class="wl-cta">

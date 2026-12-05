@@ -6,7 +6,7 @@ Site de portfólio da Renata Pires, estudante de Arquitetura e Urbanismo e anali
 
 O site tem cara de programa de modelagem, inspirado no SketchUp, com um modo de render inspirado no V-Ray, que são as ferramentas do dia a dia dela.
 
-- **A capa é a tela de boas-vindas do programa**: o nome dela, a foto como "entidade selecionada" (caixa azul com alças).
+- **A capa é a tela de boas-vindas do programa**: o nome dela, a foto como "entidade selecionada" (caixa azul com alças). Ao abrir o site, a capa é construída como um modelo, em uns 3 segundos: a foto é desenhada com o Retângulo de um canto ao outro (com a caixa Medidas acompanhando) e recebe a imagem, a linha de cima é digitada, o nome é traçado, os botões sobem com o Empurrar/Puxar, a stack é inserida um ícone por vez e a etiqueta seleciona a foto. A barra de status narra cada ferramenta. Quem pede menos movimento no sistema vê a capa pronta.
 - **Barra de título com menu** no topo e **barra de status** fixa embaixo, com a caixa de Medidas. As barras de rolagem seguem o mesmo cromo.
 - **O Modelo 3D fica numa janela no meio da página** (depois de Sobre e Atuação), com barra de ferramentas, abas de cenas e bandeja à direita. O 3D só carrega quando o visitante chega perto dele.
 - **Uma sala de estar em 3D**, montada no código com primitivas: sofá, mesa de centro, tapete, pendente, luminária de piso, planta, prateleira, aparador e um quadro com a foto dela, apontado por uma etiqueta com linha de chamada.
