@@ -916,6 +916,16 @@ html.scrub .soft-card { position: relative; border-top-color: transparent; }
 html.scrub .soft-card::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform-origin: left; scale: clamp(0, var(--t, 1) * 1.5, 1) 1; }
 html.scrub .soft-card > * { opacity: clamp(0, (var(--t, 1) - .25) * 2, 1); translate: 0 calc((1 - clamp(0, (var(--t, 1) - .25) * 2, 1)) * 10px); }
 
+/* Modelo 3D: a janela do programa abre (aparece e cresce de leve), as ferramentas surgem de cima para baixo,
+   as abas de cena descem, os painéis da direita entram deslizando e o botão de tela cheia vem por último.
+   Na tela cheia, tudo fica pronto (o --t com !important vence o valor que o JS põe na janela). */
+html.scrub #modelo .app { opacity: clamp(0, var(--t, 1) * 2.5, 1); scale: calc(.94 + .06 * clamp(0, var(--t, 1) * 1.6, 1)); }
+html.scrub #modelo .app.is-max { --t: 1 !important; scale: none; }
+html.scrub #modelo .toolbar .tool { opacity: clamp(0, (var(--t, 1) - .25 - var(--i, 0) * .04) * 5, 1); scale: calc(.6 + .4 * clamp(0, (var(--t, 1) - .25 - var(--i, 0) * .04) * 5, 1)); }
+html.scrub #modelo .scenetabs button { opacity: clamp(0, (var(--t, 1) - .35 - var(--i, 0) * .05) * 5, 1); translate: 0 calc((1 - clamp(0, (var(--t, 1) - .35 - var(--i, 0) * .05) * 5, 1)) * -12px); }
+html.scrub #modelo .tray > * { opacity: clamp(0, (var(--t, 1) - .4 - var(--i, 0) * .08) * 4, 1); translate: calc((1 - clamp(0, (var(--t, 1) - .4 - var(--i, 0) * .08) * 4, 1)) * 28px) 0; }
+html.scrub #modelo .vp-full { opacity: clamp(0, (var(--t, 1) - .7) * 4, 1); scale: calc(.6 + .4 * clamp(0, (var(--t, 1) - .7) * 4, 1)); }
+
 /* Contato: cada forma de contato entra com a linha, o ícone, o texto e a seta (a foto fica parada) */
 html.scrub .contact li { position: relative; border-bottom-color: transparent; }
 html.scrub .contact li::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform-origin: left; scale: clamp(0, var(--t, 1) * 1.5, 1) 1; }

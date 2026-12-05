@@ -232,6 +232,15 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
   $$('#soft .soft-card').forEach((c, i) => add(c, { delay: rowDelay(c, i % 4) }));
 
+  // Modelo 3D: a janela do programa abre; as ferramentas, as abas de cena e os painéis entram um a um
+  const app3d = $('#modelo .app');
+  if (app3d) {
+    $$('.toolbar .tool', app3d).forEach((el, i) => el.style.setProperty('--i', i));
+    $$('.scenetabs button', app3d).forEach((el, i) => el.style.setProperty('--i', i));
+    $$('.tray > *', app3d).forEach((el, i) => el.style.setProperty('--i', i));
+    add(app3d, { start: 0.95, span: 0.5 });
+  }
+
   // Contato: o convite sobe e as formas de contato entram uma a uma (a foto fica parada: no fim da página
   // não há rolagem suficiente para ela terminar de abrir)
   $$('.contato-text > *').forEach((el, i) => { el.classList.add('scrub-rise'); add(el, { delay: i * 40 }); });
