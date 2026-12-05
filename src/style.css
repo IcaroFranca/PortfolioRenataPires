@@ -248,10 +248,24 @@ p { margin: 0; }
 .props dt { color: var(--ink-3); }
 .props dd { margin: 0; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
-.btn:hover { border-color: var(--ink-3); }
-.btn-primary { background: var(--sel); border-color: var(--sel); color: #fff; }
-.btn-primary:hover { background: #1d5ad6; border-color: #1d5ad6; }
+/* botões no padrão das ferramentas do programa: cromo bege, borda fina, ícone e afundam ao clicar.
+   O azul fica só para seleção; o principal é em tinta e esquenta para terracota. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 44px; padding: 0 18px 0 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--ui); color: var(--ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 1px 0 rgb(42 33 28 / .06);
+  text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+.btn svg { flex: none; color: var(--terra); transition: color .15s; }
+.btn:hover { background: #fff; border-color: var(--ink-3); }
+.btn:active { transform: translateY(1px); box-shadow: inset 0 1px 3px rgb(42 33 28 / .18); }
+.btn:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+.btn-primary { background: var(--ink); border-color: var(--ink); color: var(--ui-3); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 1px 0 rgb(42 33 28 / .12); }
+.btn-primary svg { color: var(--peach); }
+.btn-primary:hover { background: var(--terra); border-color: var(--terra); color: #fff; }
+.btn-primary:hover svg { color: #fff; }
 
 .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .style-card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 6px; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 12px; }
