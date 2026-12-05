@@ -652,9 +652,6 @@ function heroScrub() {
 /* ============================================================ modelo 3D */
 let api = null;
 const viewport = $('#viewport');
-const leaderLine = $('.leader polyline');
-const leaderDot = $('.leader circle');
-const leaderLabel = $('.leader-label');
 
 function webglOk() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
@@ -669,7 +666,6 @@ async function boot() {
   const { createScene, kelvinRgb } = await import('./scene.js');
   status(hint());
   api = createScene(viewport, {
-    photo: '/img/renata.jpg',
     onHover(info) {
       if (info) { status(`${info.name}${tool === 'paint' && paint ? ` · clique para pintar com ${paint.name.toLowerCase()}` : ''}`); vcb.textContent = info.dims || '—'; }
       else status(hint());
@@ -681,21 +677,6 @@ async function boot() {
     },
     onPaint(info) { status(`${info.name} pintado com ${info.material.toLowerCase()}.`); },
     onProgress(i, n) { $('#vfb-pass').textContent = i >= n ? 'pronto' : `passe ${i}/${n}`; $('.noise').style.opacity = String(Math.max(0, 0.55 * (1 - i / n))); viewport.classList.toggle('rendering', i < n); },
-  });
-
-  // etiqueta com linha de chamada até o quadro
-  api.onFrame((p) => {
-    const show = p.visible && api.mode === 'sketch';
-    leaderLabel.style.opacity = show ? '' : '0';
-    $('.leader').style.opacity = show ? '' : '0';
-    if (!show) return;
-    const W = viewport.clientWidth;
-    const lx = Math.min(W - 170, p.x + 70);
-    const ly = Math.max(52, p.y - 64);
-    leaderLabel.style.transform = `translate(${lx}px, ${ly}px)`;
-    leaderLine.setAttribute('points', `${p.x},${p.y} ${lx},${ly + 18}`);
-    leaderDot.setAttribute('cx', p.x);
-    leaderDot.setAttribute('cy', p.y);
   });
 
   const setLightVar = (k) => { const [r, g, b] = kelvinRgb(+k); document.documentElement.style.setProperty('--light', `${r} ${g} ${b}`); };

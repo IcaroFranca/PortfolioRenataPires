@@ -102,7 +102,7 @@ export function kelvinRgb(k) {
 }
 
 /* ------------------------------------------------------------ cena */
-export function createScene(host, { photo, onHover, onSelect, onProgress, onPaint }) {
+export function createScene(host, { onHover, onSelect, onProgress, onPaint }) {
   const canvas = document.createElement('canvas');
   canvas.className = 'vp-canvas';
   canvas.setAttribute('aria-label', 'Modelo 3D de uma sala de estar. Arraste para girar.');
@@ -232,12 +232,6 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   part(mesa, new THREE.CylinderGeometry(0.45, 0.45, 0.04, 48), [0.25, 0.4, -0.3], marble);
   part(mesa, new THREE.CylinderGeometry(0.07, 0.1, 0.38, 24), [0.25, 0.19, -0.3], brass);
 
-  // quadro com a foto
-  const quadro = entity('Quadro · Renata Pires', '0,62 m × 1,04 m');
-  part(quadro, box(0.62, 1.04, 0.04), [0.25, 1.62, -1.98], brass);
-  const fotoMesh = part(quadro, new THREE.PlaneGeometry(0.5, 0.889), [0.25, 1.62, -1.959], null, { noPaint: true, special: 'photo', cast: false });
-  fotoMesh.userData.edges.visible = false;
-
   // pendente
   const pendente = entity('Pendente', 'Ø 0,50 m');
   part(pendente, new THREE.CylinderGeometry(0.006, 0.006, 0.78, 6), [0.25, 2.41, -0.3], ink, { noPaint: true, cast: false });
@@ -279,8 +273,6 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   part(aparador, new THREE.CylinderGeometry(0.07, 0.05, 0.22, 20), [-2.25, 0.84, 1.05], marble);
 
   /* ---- foto */
-  const photoTex = new THREE.TextureLoader().load(photo, () => { dirty = true; restartProgressive(); });
-  photoTex.colorSpace = THREE.SRGBColorSpace;
 
   /* ---- luzes */
   const sketchAmb = new THREE.HemisphereLight(0xffffff, 0xb9b6a8, 2.0);
@@ -299,27 +291,21 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   floorLight.castShadow = true;
   floorLight.shadow.mapSize.set(512, 512);
   floorLight.shadow.bias = -0.002;
-  const spot = new THREE.SpotLight(0xffbe7e, 30, 0, 0.42, 0.7, 2);
-  spot.position.set(0.25, 2.78, -1.1);
-  spot.target.position.set(0.25, 1.55, -2);
-  spot.castShadow = true;
-  spot.shadow.mapSize.set(1024, 1024);
-  spot.shadow.bias = -0.0015;
-  const renderLights = [renderHemi, pendantLight, floorLight, spot, spot.target];
+  const renderLights = [renderHemi, pendantLight, floorLight];
   scene.add(...renderLights);
 
-  const LIGHTS = { pendente: [pendantLight, bulbA], piso: [floorLight, bulbB], destaque: [spot] };
-  const lightOn = { pendente: true, piso: true, destaque: true };
+  const LIGHTS = { pendente: [pendantLight, bulbA], piso: [floorLight, bulbB] };
+  const lightOn = { pendente: true, piso: true };
   let kelvin = 3000;
   let dimmer = 1;
-  const BASE_INT = new Map([[pendantLight, 9], [floorLight, 5], [spot, 30]]);
+  const BASE_INT = new Map([[pendantLight, 9], [floorLight, 5]]);
 
   /* ---- estado */
   let mode = 'sketch';
   let tool = 'select';
   let paint = null;
   let hovered = null;
-  let selected = quadro;
+  let selected = sofa;
   let dirty = true;
   let running = true;
 
@@ -330,11 +316,6 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   function makeMat(mesh) {
     const { base, special, repeat } = mesh.userData;
     const p = mesh.userData.paint || base;
-    if (special === 'photo') {
-      return mode === 'sketch'
-        ? new THREE.MeshBasicMaterial({ map: photoTex })
-        : new THREE.MeshStandardMaterial({ map: photoTex, roughness: 0.45 });
-    }
     if (special === 'bulb') {
       const [r, g, b] = kelvinRgb(kelvin);
       return new THREE.MeshBasicMaterial({ color: new THREE.Color(`rgb(${r},${g},${b})`) });
@@ -355,7 +336,7 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   }
   function refreshMaterials(list = meshes) {
     for (const m of list) {
-      if (m.material) { m.material.map && m.material.map !== photoTex && m.material.map.dispose(); m.material.dispose(); }
+      if (m.material) { m.material.map && m.material.map.dispose(); m.material.dispose(); }
       m.material = makeMat(m);
     }
     dirty = true;
@@ -381,7 +362,7 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
     axes.visible = sk;
     sketchAmb.visible = sketchSun.visible = sk;
     renderLights.forEach((l) => (l.visible = !sk));
-    for (const m of meshes) m.userData.edges.visible = sk && m.userData.special !== 'photo';
+    for (const m of meshes) m.userData.edges.visible = sk;
     renderer.toneMapping = sk ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     selBox.visible = sk && !!selected;
@@ -417,7 +398,6 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   /* ---- câmera e cenas */
   const SCENES = {
     ambiente: { pos: [4.4, 3.0, 4.6], target: [0, 0.95, -0.6] },
-    retrato: { pos: [0.25, 1.62, 0.55], target: [0.25, 1.62, -2] },
     planta: { pos: [0.01, 9.5, 0.6], target: [0, 0, -0.1] },
     estar: { pos: [-1.6, 1.25, 1.6], target: [0.5, 0.7, -1.2] },
   };
@@ -602,7 +582,7 @@ controls.addEventListener('change', () => { if (!tween) finishProgressive(); dir
   setMode('sketch');
   goScene('ambiente', true);
   resize();
-  select(quadro);
+  select(sofa);
   requestAnimationFrame(loop);
 
   // pausa quando o viewport sai da tela
