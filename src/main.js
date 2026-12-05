@@ -232,8 +232,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
   $$('#soft .soft-card').forEach((c, i) => add(c, { delay: rowDelay(c, i % 4) }));
 
-  // Contato: a foto abre, o convite sobe e as formas de contato entram uma a uma
-  add($('.photo-contato'), { span: 0.45 });
+  // Contato: o convite sobe e as formas de contato entram uma a uma (a foto fica parada: no fim da página
+  // não há rolagem suficiente para ela terminar de abrir)
   $$('.contato-text > *').forEach((el, i) => { el.classList.add('scrub-rise'); add(el, { delay: i * 40 }); });
   $$('#contact li').forEach((li) => add(li, { span: 0.25 }));
 
@@ -245,12 +245,21 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     items.forEach((it) => { it.el.style.setProperty('--t', it.shown.toFixed(3)); it.t = -1; }); // reaplica no próximo quadro
   }
   let raf = 0;
+  // progresso de uma peça para a rolagem atual. Começa quando o topo dela chega em start (fração da tela) e termina
+  // span de tela depois; perto do fim da página, onde não dá para rolar tanto, termina junto com a rolagem
+  function progress(it) {
+    const vh = innerHeight;
+    const maxScroll = document.documentElement.scrollHeight - vh;
+    const begin = it.top + it.delay - vh * it.start;
+    const end = Math.min(begin + vh * it.span, maxScroll);
+    if (end <= begin) return scrollY >= end ? 1 : 0;
+    return Math.min(1, Math.max(0, (scrollY - begin) / (end - begin)));
+  }
   function tick() {
     raf = 0;
-    const vh = innerHeight;
     let moving = false;
     items.forEach((it) => {
-      const target = Math.min(1, Math.max(0, (vh * it.start - (it.top - scrollY) - it.delay) / (vh * it.span)));
+      const target = progress(it);
       let s = it.shown + (target - it.shown) * 0.2;
       if (Math.abs(target - s) < 0.002) s = target;
       else moving = true;
@@ -267,7 +276,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // começa já com o estado certo para onde a página abriu (sem animar o que está acima da tela)
   requestAnimationFrame(() => {
     measure();
-    items.forEach((it) => { it.shown = Math.min(1, Math.max(0, (innerHeight * it.start - (it.top - scrollY) - it.delay) / (innerHeight * it.span))); });
+    items.forEach((it) => { it.shown = progress(it); });
     tick();
   });
   addEventListener('scroll', queue, { passive: true });
