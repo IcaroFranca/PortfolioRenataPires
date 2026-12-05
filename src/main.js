@@ -15,8 +15,8 @@ const ICONS = {
   bulb: '<path d="M18 31c-3.1-2.5-5-6.3-5-10.5C13 14.4 17.9 9.5 24 9.5s11 4.9 11 11c0 4.2-1.9 8-5 10.5V35H18z"/><path d="M19 39h10M21 43h6"/><path d="M21 31v-4l3-4 3 4v4" stroke-width="1.2"/><path d="M24 2v3M10.5 7.5l2.1 2.1M37.5 7.5l-2.1 2.1M5 20.5h3M40 20.5h3"/>',
   // esquadro (régua triangular) com as marcas de medida na perna de baixo
   ruler: '<path d="M8 6v34h34z"/><path d="M15 23v10h10z"/><path d="M14 40v-4M20 40v-3M26 40v-4M32 40v-3M38 40v-4"/>',
-  // chip de IA: processador com os pinos e o brilho da IA no centro
-  spark: '<rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/><path d="M24 17.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z"/>',
+  // IA: metade cérebro (o pensamento), metade circuito (a máquina)
+  spark: '<path d="M24 8c-2-3-7-3.5-9.5-.5-3.5-.5-6.5 2.5-6 6-3 1.5-4 5.5-2 8.5-2 3-1 7 2 8.5-.5 3.5 2.5 6.5 6 6 2.5 3 7.5 2.5 9.5-.5z"/><path d="M15 16c2 0 3.5 1.5 3.5 3.5M12 27c2.5 0 4 1.5 4 4"/><path d="M24 8v32"/><path d="M24 14h8l3-3M24 24h12M24 34h8l3 3"/><circle cx="37" cy="9.5" r="2"/><circle cx="38.5" cy="24" r="2"/><circle cx="37" cy="38.5" r="2"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
