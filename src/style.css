@@ -628,6 +628,15 @@ main { counter-reset: sec; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid { background: var(--brand); }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid svg { width: 56%; height: 56%; }
 :is(.wl-stack-list, .ext, .soft-card, .ct-row) .ibox.is-solid svg path { fill: #fff; }
+/* O que eu faço e Trajetória no mesmo padrão, mas cada ícone no tamanho que já tinha: sai a caixinha,
+   o ícone fica solto; Promob, Claude e Codex mantêm a placa (clara, ou na cor da marca) do tamanho da caixinha */
+.comp-thumb { width: auto; height: auto; background: none; border: 0; border-radius: 0; place-items: start; }
+:is(.comp-tools, .step-course, .step-badges) .ibox.ibox { background: none; border: 0; box-shadow: none; }
+:is(.comp-tools, .step-course, .step-badges) .ibox.ibox:not(.is-tile) { width: auto; height: auto; border-radius: 0; }
+:is(.comp-tools, .step-course, .step-badges) .ibox img { border-radius: 3px; }
+:is(.comp-tools, .step-course, .step-badges) .ibox.is-soft { background: color-mix(in srgb, var(--brand) 8%, #fff); }
+:is(.comp-tools, .step-course, .step-badges) .ibox.is-solid { background: var(--brand); }
+:is(.comp-tools, .step-course, .step-badges) .ibox.is-solid svg path { fill: #fff; }
 
 /* acabamentos, só com CSS (as mesmas cores viram textura no 3D) */
 .f-wood { background: repeating-linear-gradient(92deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 9px), repeating-radial-gradient(ellipse 160% 18% at 30% 120%, #b98b5e 0 6px, #a77a4f 6px 11px, #c29668 11px 15px), #b58556; }
