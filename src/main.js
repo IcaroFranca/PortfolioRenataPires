@@ -161,51 +161,38 @@ function hint() {
 function status(text) { sbText.textContent = text; }
 
 /* ============================================================ seleção na página
-   Como no programa: clicar em qualquer coisa da página a seleciona. Ela ganha a caixa azul
-   com alças e a etiqueta "Entidade selecionada", e a caixa Medidas mostra o tamanho dela no sistema
-   métrico (1 px de CSS = 0,2646 mm, a medida física que o navegador usa).
+   Como no programa: clicar num texto, numa imagem ou num ícone da página o seleciona. Ele ganha a
+   caixa azul com alças e a etiqueta "Entidade selecionada", e a caixa Medidas mostra o tamanho no
+   sistema métrico (1 px de CSS = 0,2646 mm, a medida física que o navegador usa).
    Só uma entidade fica selecionada por vez; no início é a foto da capa. O 3D tem a seleção própria. */
 {
-  const clip = (t, n = 32) => { t = (t || '').trim().replace(/\s+/g, ' '); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
-  const txt = (el, sel) => clip(el.querySelector(sel)?.textContent);
-  // nomes melhores para as peças conhecidas; o resto recebe o tipo e um trecho do texto
-  const KNOWN = [
-    ['.wl-photo .sel-box', () => 'Renata Pires'],
-    ['.photo', () => 'Foto · Renata Pires'],
-    ['.comp', (el) => `Componente · ${txt(el, 'h3')}`],
-    ['.ext', (el) => `Extensão · ${txt(el, '.ext-name')}`],
-    ['.soft-card', (el) => txt(el, '.soft-name')],
-    ['.step-card', (el) => `Degrau · ${txt(el, 'h3')}`],
-    ['.stats > div', (el) => `Número · ${txt(el, 'dt')}`],
-    ['#contact li', (el) => `Contato · ${txt(el, '.ck')}`],
-    ['.ibox', () => 'Ícone'],
-  ];
-  const KIND = {
-    IMG: 'Imagem', SVG: 'Ícone', P: 'Texto', SPAN: 'Texto', B: 'Texto', EM: 'Texto', SMALL: 'Texto', STRONG: 'Texto',
-    H1: 'Título', H2: 'Título', H3: 'Título', A: 'Link', BUTTON: 'Botão', LI: 'Item', UL: 'Lista', OL: 'Lista',
-    SECTION: 'Seção', ARTICLE: 'Cartão', FIGURE: 'Figura', FIGCAPTION: 'Legenda', HEADER: 'Cabeçalho', FOOTER: 'Rodapé',
-    DL: 'Números', DT: 'Texto', DD: 'Número', MAIN: 'Página', NAV: 'Menu', DIV: 'Grupo', LABEL: 'Campo', OUTPUT: 'Valor',
-  };
-  function nameOf(el) {
-    const known = KNOWN.find(([sel]) => el.matches(sel));
-    if (known) return known[1](el);
-    const kind = KIND[el.tagName.toUpperCase()] || 'Entidade';
-    const label = el.getAttribute('alt') || el.getAttribute('aria-label') || (kind === 'Ícone' ? '' : el.textContent);
-    return label && label.trim() ? `${kind} · ${clip(label)}` : kind;
+  const clip = (t, n = 90) => { t = (t || '').trim().replace(/\s+/g, ' '); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+  // ícone: a caixinha do ícone se houver, senão o próprio desenho
+  const ICON = '.ibox, .comp-thumb, .dlg-ico, .wl-stack-list li';
+  // texto: o bloco de texto inteiro (parágrafo, título, item), mesmo clicando numa palavra em destaque
+  const TEXT_BLOCK = 'h1, h2, h3, h4, p, li, dt, dd, figcaption, label, blockquote';
+  const hasOwnText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  const KIND = { H1: 'Título', H2: 'Título', H3: 'Título', H4: 'Título', A: 'Link', BUTTON: 'Botão' };
+  function nameOf(el, type) {
+    if (el.matches('.wl-photo .sel-box')) return 'Renata Pires';
+    if (type === 'image') return el.closest('.photo') ? 'Foto · Renata Pires' : `Imagem${el.alt ? ` · ${clip(el.alt)}` : ''}`;
+    if (type === 'icon') {
+      const who = el.closest('[title], [data-tip]');
+      const label = who?.getAttribute('title') || who?.dataset.tip || el.closest('li, .ext, .comp')?.querySelector('h3, .ext-name, .soft-name')?.textContent;
+      return `Ícone${label ? ` · ${clip(label, 24)}` : ''}`;
+    }
+    return `${KIND[el.tagName] || 'Texto'} · ${clip(el.textContent)}`;
   }
   // o que não entra: o 3D (seleção própria), as barras fixas, a própria caixa e as dicas
   const OUT = '#modelo .app, .titlebar, .statusbar, .credit-pop, .page-sel, .tip';
   function entityAt(target) {
     if (!(target instanceof Element) || target.closest(OUT)) return null;
-    let el = target.closest('svg') || target; // dentro de um ícone, o ícone inteiro
-    if (el.closest('.wl-photo .sel-box')) return $('.wl-photo .sel-box');
-    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
-      // a seção inteira (ou o miolo dela, que leva o título) não vira entidade
-      if (el.matches('section, main') || el.querySelector('.dlg-title, h1')) return null;
-      const r = el.getBoundingClientRect();
-      if (r.width >= 2 && r.height >= 2) return el; // pula o que não tem caixa (display: contents etc.)
-    }
-    return null;
+    if (target.closest('.wl-photo .sel-box')) return { el: $('.wl-photo .sel-box'), type: 'image' };
+    if (target.matches('img')) return { el: target, type: 'image' };
+    const svg = target.closest('svg');
+    if (svg || target.closest(ICON)) return { el: target.closest(ICON) || svg, type: 'icon' };
+    if (hasOwnText(target)) return { el: target.closest(TEXT_BLOCK) || target, type: 'text' };
+    return null; // espaço vazio, fundos, cartões e seções não são entidades
   }
   // px de CSS para o sistema métrico, na unidade que deixa o número legível
   const MM = 25.4 / 96;
@@ -242,10 +229,10 @@ function status(text) { sbText.textContent = text; }
   let raf = 0;
   const queue = () => { if (current && !raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); };
   const ro = new ResizeObserver(queue);
-  function choose(el) {
+  function choose({ el, type }) {
     if (current) ro.unobserve(current);
     const isHero = el === heroBox;
-    const name = nameOf(el);
+    const name = nameOf(el, type);
     hero.classList.toggle('is-off', !isHero);
     current = isHero ? null : el;
     box.classList.toggle('on', !isHero);
@@ -258,8 +245,8 @@ function status(text) { sbText.textContent = text; }
     status(`Entidade selecionada: ${name}`);
   }
   document.addEventListener('click', (e) => {
-    const el = entityAt(e.target);
-    if (el) choose(el);
+    const hit = entityAt(e.target);
+    if (hit) choose(hit);
   });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
