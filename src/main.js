@@ -444,7 +444,8 @@ function syncFull(on) {
   fullBtn.dataset.tip = on ? 'Sair da tela cheia (F ou Esc)' : 'Tela cheia (F)';
   fullBtn.removeAttribute('title');
   $('span', fullBtn).textContent = on ? 'Sair da tela cheia' : 'Tela cheia';
-  if (on) status('Tela cheia: aperte Esc ou F para sair.');
+  if (on) status(touchUI ? 'Tela cheia: toque no botão do canto para sair.' : 'Tela cheia: aperte Esc ou F para sair.');
+  if (touchUI) showHint(on ? HINT_FULL : HINT_INLINE);
 }
 async function toggleFull(force) {
   const on = force ?? !isFull();
@@ -508,8 +509,18 @@ addEventListener('keydown', (e) => {
 });
 
 // some a dica do viewport depois da primeira interação
-if (matchMedia('(hover: none)').matches) $('#vp-hint').textContent = 'Arraste para girar · pinça para zoom';
-viewport.addEventListener('pointerdown', () => $('#vp-hint').classList.add('gone'), { once: true });
+// no celular, fora da tela cheia, deslizar para cima e para baixo rola a página; o resto é do 3D
+const touchUI = matchMedia('(hover: none)').matches;
+const HINT_INLINE = 'Deslize de lado para girar · dois dedos para zoom';
+const HINT_FULL = 'Um dedo gira · dois dedos dão zoom · toque duplo enquadra';
+function showHint(text) {
+  const h = $('#vp-hint');
+  h.textContent = text;
+  h.classList.remove('gone');
+  viewport.addEventListener('pointerdown', () => h.classList.add('gone'), { once: true });
+}
+showHint(touchUI ? HINT_INLINE : $('#vp-hint').textContent);
+viewport.addEventListener('frame', () => goScene('ambiente'));
 
 /* ============================================================ menu ativo ao rolar */
 const links = $$('.menubar a');

@@ -126,6 +126,10 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   controls.minDistance = 0.6;
   controls.maxDistance = 50; // dá para afastar até ver a sala pequena no terreno
   controls.maxPolarAngle = Math.PI * 0.495;
+  // toque: um dedo gira, dois dedos dão zoom (pinça) e deslocam
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  // o OrbitControls grava touch-action: none no canvas; quem decide é o CSS (rola a página fora da tela cheia)
+  canvas.style.touchAction = '';
 
   /* ---- fundo do modo esboço: céu em degradê + chão */
   const skyC = document.createElement('canvas');
@@ -442,6 +446,7 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   function setTool(t) {
     tool = t;
     controls.mouseButtons.LEFT = t === 'pan' ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    controls.touches.ONE = t === 'pan' ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
     canvas.dataset.tool = t;
   }
   function setPaint(p) { paint = p; }
@@ -474,8 +479,19 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
     dirty = true;
   }
 
+  // um toque só conta como clique se nenhum outro dedo entrou no gesto (fim de uma pinça não seleciona nada)
   let down = null;
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+  let lastTap = null;
+  const fingers = new Set();
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.isPrimary) fingers.clear(); // gesto novo
+    fingers.add(e.pointerId);
+    down = fingers.size === 1 ? { x: e.clientX, y: e.clientY } : null;
+  });
+  const lift = (e) => { fingers.delete(e.pointerId); };
+  canvas.addEventListener('pointercancel', (e) => { lift(e); down = null; });
+  // toque duplo (ou duplo clique) enquadra a sala de novo
+  canvas.addEventListener('dblclick', () => host.dispatchEvent(new CustomEvent('frame')));
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     if (e.buttons) return;
@@ -483,10 +499,20 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   });
   canvas.addEventListener('pointerleave', () => setHover(null));
   canvas.addEventListener('pointerup', (e) => {
+    lift(e);
     if (!down) return;
-    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'touch' ? 12 : 6);
     down = null;
     if (moved) return;
+    if (e.pointerType === 'touch') {
+      const now = performance.now();
+      if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36) {
+        lastTap = null;
+        host.dispatchEvent(new CustomEvent('frame'));
+        return;
+      }
+      lastTap = { t: now, x: e.clientX, y: e.clientY };
+    }
     const mesh = pick(e);
     if (tool === 'paint' && paint && mesh && !mesh.userData.noPaint) {
       const ent = mesh.userData.entity;
