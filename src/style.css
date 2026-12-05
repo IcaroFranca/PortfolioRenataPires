@@ -639,6 +639,8 @@ div.ct-row .cv { font-weight: 600; color: var(--ink-2); }
   .lightmix { left: 8px; right: 64px; bottom: 8px; width: auto; grid-template-columns: 1fr 1fr; column-gap: 12px; padding: 10px 12px; }
   .lightmix.is-min { right: auto; padding: 8px 12px; }
   .vp-full { right: 8px; bottom: 8px; }
+  /* a dica divide a base do 3D com o botão de tela cheia, sem passar por baixo dele */
+  .vp-hint { left: 8px; right: 64px; bottom: 14px; transform: none; width: max-content; max-width: calc(100% - 72px); margin: 0 auto; white-space: normal; text-align: center; line-height: 1.35; }
   .lm-title, .lm-slider { grid-column: span 2; }
   .lm-slider { grid-column: span 1; }
   .vfb { top: 42px; right: 8px; }

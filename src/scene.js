@@ -130,6 +130,9 @@ export function createScene(host, { photo, onHover, onSelect, onProgress, onPain
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   // o OrbitControls grava touch-action: none no canvas; quem decide é o CSS (rola a página fora da tela cheia)
   canvas.style.touchAction = '';
+  // zoom em direção ao cursor só no mouse: na pinça o OrbitControls usa coordenadas da página (com a rolagem),
+  // o ponto cai fora do 3D e a pinça vira um deslocamento. No toque, a pinça aproxima o centro da vista.
+  canvas.addEventListener('pointerdown', (e) => { controls.zoomToCursor = e.pointerType !== 'touch'; }, { capture: true });
 
   /* ---- fundo do modo esboço: céu em degradê + chão */
   const skyC = document.createElement('canvas');
