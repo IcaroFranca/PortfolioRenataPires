@@ -96,7 +96,12 @@ $('#soft').innerHTML = SOFT.map((s) => `
   </li>`).join('');
 
 // stack na capa: só os ícones; a dica mostra o nome e onde ela usa (tabindex para aparecer também no teclado)
-$('#hero-stack').innerHTML = STACK.map((s) => {
+// na capa, o Revit vem antes do Promob (na seção Stack a ordem segue as etapas)
+const HERO_STACK = [...STACK];
+const iP = HERO_STACK.findIndex((s) => s.id === 'promob');
+const iR = HERO_STACK.findIndex((s) => s.id === 'revit');
+if (iP >= 0 && iR >= 0) [HERO_STACK[iP], HERO_STACK[iR]] = [HERO_STACK[iR], HERO_STACK[iP]];
+$('#hero-stack').innerHTML = HERO_STACK.map((s) => {
   const tip = `${s.name} · ${s.tags.join(', ')}`;
   return `<li tabindex="0" title="${esc(tip)}">${iconBox(s, 26, 'ibox-hero')}<span class="sr">${esc(tip)}</span></li>`;
 }).join('');
