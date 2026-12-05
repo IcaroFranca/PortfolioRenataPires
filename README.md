@@ -60,7 +60,7 @@ Também há uma versão **ATS** (para sistemas de recrutamento e IAs): uma colun
 python curriculo/ats.py
 ```
 
-O endereço do portfólio no currículo (`renata-pires.vercel.app`) é provisório: troque pelo endereço definitivo depois do deploy e gere o PDF de novo.
+O site está em [renata-pires.vercel.app](https://renata-pires.vercel.app), o mesmo endereço dos currículos. A Vercel está ligada a este repositório: cada push na `main` publica o site sozinho.
 
 ## Rodar localmente
 
