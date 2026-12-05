@@ -41,8 +41,8 @@ const LINE_ICONS = {
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
   pin: '<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
   doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/>',
-  // WhatsApp no mesmo traço: balão redondo com o fone dentro
-  whatsapp: '<path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 8 19.2z"/><path d="M9 8.3c-.2 1.6.6 3.6 2.1 5.1s3.4 2.3 5 2.1l.9-1.6-2-1.1-1 .9c-.8-.3-1.6-.9-2.3-1.6s-1.3-1.5-1.6-2.3l.9-1-1.1-2z"/>',
+  // WhatsApp no mesmo traço: balão com a ponta embaixo à esquerda e o fone (desenho do Tabler Icons, MIT)
+  whatsapp: '<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>',
   sprout: '<path d="M12 21v-8.5"/><path d="M12 12.5C12 8 15 5 20.5 5c0 5.3-3.4 7.5-8.5 7.5z"/><path d="M12 15c0-3.4-2.7-6-7.5-6 0 4.4 2.7 6 7.5 6z"/><path d="M7 21h10"/>',
 };
 function skillIcon(s, size = 40) {
