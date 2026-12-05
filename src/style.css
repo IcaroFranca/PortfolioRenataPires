@@ -222,10 +222,12 @@ p { margin: 0; }
   background: var(--ui-2);
 }
 .panel-h button::before { content: '▸'; font-size: 10px; transition: transform .2s; color: var(--ink-2); }
-.panel.open .panel-h button::before { transform: rotate(90deg); }
+.panel-h button[aria-expanded="true"]::before { transform: rotate(90deg); }
 .panel-h button:focus-visible { outline: 2px solid var(--sel); outline-offset: -2px; }
-.panel-b { display: none; padding: 12px; background: var(--ui-3); }
-.panel.open .panel-b { display: block; }
+.panel-b { padding: 12px; background: var(--ui-3); }
+/* fechado some de vez (vence o display: grid dos Estilos); a abertura e o fechamento são animados pelo JS */
+.panel:not(.open) .panel-b { display: none; }
+.panel-b.is-anim { overflow: hidden; }
 
 .props { margin-top: 12px; }
 .author-cta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }

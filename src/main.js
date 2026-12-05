@@ -297,11 +297,22 @@ $('#mini-swatches').innerHTML = MATERIALS.map((m) => `
   <li><button type="button" class="mini" data-id="${m.id}" title="${esc(m.name)}" aria-pressed="false"><span class="chip f-${m.id}" aria-hidden="true"></span><span class="sr">${esc(m.name)}</span></button></li>`).join('');
 
 /* ============================================================ painéis recolhíveis */
+// o corpo do painel desliza: a altura (com o respiro) vai de 0 ao tamanho dele, ou volta a 0 antes de sumir
 $$('[data-panel] .panel-h button').forEach((b) => b.addEventListener('click', () => {
   const p = b.closest('[data-panel]');
+  const body = $('.panel-b', p);
   const open = !p.classList.contains('open');
-  p.classList.toggle('open', open);
   b.setAttribute('aria-expanded', String(open));
+  body.getAnimations().forEach((a) => a.cancel());
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { p.classList.toggle('open', open); return; }
+  p.classList.add('open');
+  const cs = getComputedStyle(body);
+  const full = { height: `${body.offsetHeight}px`, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 };
+  const shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+  body.classList.add('is-anim');
+  const anim = body.animate(open ? [shut, full] : [full, shut], { duration: 240, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+  anim.onfinish = () => { body.classList.remove('is-anim'); if (!open) p.classList.remove('open'); };
+  anim.oncancel = () => body.classList.remove('is-anim');
 }));
 
 /* ============================================================ barra de status */
