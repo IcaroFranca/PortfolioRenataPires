@@ -9,8 +9,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 /* ============================================================ conteúdo */
 const ICONS = {
-  cube: '<path d="M24 6 40 15v18L24 42 8 33V15z"/><path d="M8 15l16 9 16-9M24 24v18"/>',
-  bulb: '<path d="M24 4v6M14 10l3 4M34 10l-3 4"/><path d="M16 18h16l-3 12H19z"/><path d="M20 30v6h8v-6M21 40h6"/>',
+  // cubo em perspectiva isométrica, com a face da direita hachurada como sombra
+  cube: '<path d="M24 7 39 15.5v17L24 41 9 32.5v-17z"/><path d="M9 15.5 24 24l15-8.5M24 24v17"/><path d="M29 21.2v14.8M34 18.3v14.8" stroke-width="1.2"/>',
+  // lâmpada acesa: bulbo com filamento, rosca e os raios de luz
+  bulb: '<path d="M18 31c-3.1-2.5-5-6.3-5-10.5C13 14.4 17.9 9.5 24 9.5s11 4.9 11 11c0 4.2-1.9 8-5 10.5V35H18z"/><path d="M19 39h10M21 43h6"/><path d="M21 31v-4l3-4 3 4v4" stroke-width="1.2"/><path d="M24 2v3M10.5 7.5l2.1 2.1M37.5 7.5l-2.1 2.1M5 20.5h3M40 20.5h3"/>',
   // esquadro (régua triangular) com as marcas de medida na perna de baixo
   ruler: '<path d="M8 6v34h34z"/><path d="M15 23v10h10z"/><path d="M14 40v-4M20 40v-3M26 40v-4M32 40v-3M38 40v-4"/>',
   // chip de IA: processador com os pinos e o brilho da IA no centro
