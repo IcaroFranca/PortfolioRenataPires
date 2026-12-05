@@ -53,7 +53,7 @@ SECTIONS = [
         ]),
     ]),
     ('FORMAÇÃO ACADÊMICA', [
-        ('line', 'Bacharelado em Arquitetura e Urbanismo', 'Em andamento | Conclusão prevista: 1º semestre de 2028'),
+        ('line', 'Bacharelado em Arquitetura e Urbanismo – Anhanguera', '2º sem. 2023 – 1º sem. 2028 (previsão)'),
     ]),
     ('CURSOS', [
         ('line', 'Revit', 'Concluído em 2026'),
